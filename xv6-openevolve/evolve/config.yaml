@@ -19,34 +19,24 @@ max_code_length: 20000
 early_stopping_patience: 100
 early_stopping_metric: "combined_score"
 
-# ---------------------------------------------------------------------------------------
-# LLM backend.  OPTION A (default): Claude through the Claude Code CLI -- no API key needed
-#   npm install -g @anthropic-ai/claude-code ;  claude login
-# OPTION B: any OpenAI-compatible endpoint -- comment out Option A and use the block below.
-# ---------------------------------------------------------------------------------------
+
 llm:
-  provider: "claude_code"
+  api_base: "https://generativelanguage.googleapis.com/v1beta/openai/"
   models:
-    - name: "sonnet"
+    - name: "gemini-3.1-flash-lite"
       weight: 0.8
       max_tokens: 16000
       timeout: 300
-      max_budget_usd: 1.0
-    - name: "opus"
+    - name: "gemini-3.7-flash"      # or gemini-3.8-flash again
       weight: 0.2
       max_tokens: 16000
-      timeout: 400
-      max_budget_usd: 2.0
+      timeout: 300
   retries: 3
-  retry_delay: 5
-  # --- OPTION B ---------------------------------------------------------------------
-  # api_base: "https://api.openai.com/v1"          # or your provider's OpenAI-compatible URL
-  # api_key: ${OPENAI_API_KEY}
-  # models:
-  #   - name: "REPLACE_WITH_YOUR_MODEL"
-  #     weight: 1.0
-  # temperature: 0.7
-  # max_tokens: 16000
+  retry_delay: 20
+
+evaluator:
+  parallel_evaluations: 1
+ 
 
 prompt:
   num_top_programs: 3

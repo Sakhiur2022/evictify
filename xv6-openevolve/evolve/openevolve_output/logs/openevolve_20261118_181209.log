@@ -1,0 +1,35 @@
+2026-11-18 18:12:09,977 - openevolve.controller - INFO - Logging to openevolve_output/logs/openevolve_20261118_181209.log
+2026-11-18 18:12:09,984 - openevolve.controller - INFO - Set random seed to 42 for reproducibility
+2026-11-18 18:12:10,048 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: o3-mini
+2026-11-18 18:12:10,059 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: o3
+2026-11-18 18:12:10,060 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: o3-mini (weight: 0.80), o3 (weight: 0.20)
+2026-11-18 18:12:10,089 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: o3-mini (weight: 0.80), o3 (weight: 0.20)
+2026-11-18 18:12:10,106 - openevolve.prompt.sampler - INFO - Initialized prompt sampler
+2026-11-18 18:12:10,108 - openevolve.prompt.sampler - INFO - Set custom templates: system=evaluator_system_message, user=None
+2026-11-18 18:12:10,108 - openevolve.database - INFO - Initialized program database with 0 programs
+2026-11-18 18:12:10,119 - openevolve.evaluator - INFO - Successfully loaded evaluation function from evaluator.py
+2026-11-18 18:12:10,120 - openevolve.evaluator - INFO - Initialized evaluator with evaluator.py
+2026-11-18 18:12:10,120 - openevolve.controller - INFO - Initialized OpenEvolve with seeds/lru.h
+2026-11-18 18:12:10,120 - openevolve.controller - INFO - Adding initial program to database
+2026-11-18 18:12:12,259 - openevolve.evaluator - INFO - Evaluated program 3165b24b-65fd-4921-b3d9-f64019693687 in 2.14s: combined_score=1.0000, valid=1.0000, speedup_gm_train=1.0000, miss_ratio_gm_train=1.0000, worst_cell_speedup=1.0000, cells_better_than_lru=0.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=1.5943, mgmt_share_pct=0.8360, speedup_gm_heldout=1.0000, miss_ratio_gm_heldout=1.0000, worst_cell_speedup_heldout=1.0000, generalisation_gap=0.0000
+2026-11-18 18:12:12,259 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'miss_ratio_gm_train': 4, 'mgmt_share_pct': 4}
+2026-11-18 18:12:12,260 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 18:12:12,260 - openevolve.controller - INFO - Adding initial program for island 1 to database
+2026-11-18 18:12:14,627 - openevolve.evaluator - INFO - Evaluated program dbde130e-002e-4ba6-a145-ced22b110f6e in 2.37s: combined_score=0.9944, valid=1.0000, speedup_gm_train=0.9910, miss_ratio_gm_train=1.0132, worst_cell_speedup=0.9269, cells_better_than_lru=22.0000, cells_worse_than_lru=14.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.4435, speedup_gm_heldout=0.9908, miss_ratio_gm_heldout=1.0205, worst_cell_speedup_heldout=0.8929, generalisation_gap=0.0002
+2026-11-18 18:12:14,629 - openevolve.database - INFO - New MAP-Elites cell occupied in island 1: {'miss_ratio_gm_train': 7, 'mgmt_share_pct': 0}
+2026-11-18 18:12:14,629 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 18:12:14,629 - openevolve.controller - INFO - Adding initial program for island 2 to database
+2026-11-18 18:12:17,517 - openevolve.evaluator - INFO - Evaluated program af5014df-b223-4c51-a733-e5543fe2299c in 2.89s: combined_score=1.0222, valid=1.0000, speedup_gm_train=1.0187, miss_ratio_gm_train=0.9859, worst_cell_speedup=1.0015, cells_better_than_lru=36.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.3988, speedup_gm_heldout=1.0227, miss_ratio_gm_heldout=0.9881, worst_cell_speedup_heldout=1.0015, generalisation_gap=-0.0040
+2026-11-18 18:12:17,517 - openevolve.database - INFO - New MAP-Elites cell occupied in island 2: {'miss_ratio_gm_train': 0, 'mgmt_share_pct': 0}
+2026-11-18 18:12:17,517 - openevolve.database - INFO - New best program af5014df-b223-4c51-a733-e5543fe2299c replaces 3165b24b-65fd-4921-b3d9-f64019693687 (combined_score: 1.0000 → 1.0222, +0.0222)
+2026-11-18 18:12:17,517 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 18:12:17,523 - openevolve.process_parallel - INFO - Initialized process parallel controller with 4 workers
+2026-11-18 18:12:17,524 - openevolve.process_parallel - INFO - Set max None tasks per child
+2026-11-18 18:12:17,525 - openevolve.process_parallel - INFO - Started process pool with 4 processes
+2026-11-18 18:12:17,526 - openevolve.controller - INFO - Using island-based evolution with 3 islands
+2026-11-18 18:12:17,526 - openevolve.database - INFO - Island Status:
+2026-11-18 18:12:17,526 - openevolve.database - INFO -  * Island 0: 1 programs, best=1.0000, avg=1.0000, diversity=0.00, gen=0 (best: 3165b24b-65fd-4921-b3d9-f64019693687)
+2026-11-18 18:12:17,526 - openevolve.database - INFO -    Island 1: 1 programs, best=0.9944, avg=0.9944, diversity=0.00, gen=0 (best: dbde130e-002e-4ba6-a145-ced22b110f6e)
+2026-11-18 18:12:17,527 - openevolve.database - INFO -    Island 2: 1 programs, best=1.0222, avg=1.0222, diversity=0.00, gen=0 (best: af5014df-b223-4c51-a733-e5543fe2299c)
+2026-11-18 18:12:17,527 - openevolve.process_parallel - INFO - Starting process-based evolution from iteration 1 for 50 iterations (total: 51)
+2026-11-18 18:12:18,750 - openevolve.process_parallel - INFO - Early stopping enabled: patience=100, threshold=0.001, metric=combined_score

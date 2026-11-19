@@ -1,0 +1,82 @@
+2026-11-18 18:47:16,347 - openevolve.controller - INFO - Logging to openevolve_output/logs/openevolve_20261118_184716.log
+2026-11-18 18:47:16,354 - openevolve.controller - INFO - Set random seed to 42 for reproducibility
+2026-11-18 18:47:16,386 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: gemini-2.5-pro
+2026-11-18 18:47:16,392 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: gemini-2.5-pro (weight: 0.80), gemini-2.5-pro (weight: 0.20)
+2026-11-18 18:47:16,409 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: gemini-2.5-pro (weight: 0.80), gemini-2.5-pro (weight: 0.20)
+2026-11-18 18:47:16,413 - openevolve.prompt.sampler - INFO - Initialized prompt sampler
+2026-11-18 18:47:16,413 - openevolve.prompt.sampler - INFO - Set custom templates: system=evaluator_system_message, user=None
+2026-11-18 18:47:16,414 - openevolve.database - INFO - Initialized program database with 0 programs
+2026-11-18 18:47:16,415 - openevolve.evaluator - INFO - Successfully loaded evaluation function from evaluator.py
+2026-11-18 18:47:16,415 - openevolve.evaluator - INFO - Initialized evaluator with evaluator.py
+2026-11-18 18:47:16,415 - openevolve.controller - INFO - Initialized OpenEvolve with seeds/lru.h
+2026-11-18 18:47:16,415 - openevolve.controller - INFO - Adding initial program to database
+2026-11-18 18:47:18,900 - openevolve.evaluator - INFO - Evaluated program 30f140c1-25d0-4515-93c6-0d2c61869607 in 2.49s: combined_score=1.0000, valid=1.0000, speedup_gm_train=1.0000, miss_ratio_gm_train=1.0000, worst_cell_speedup=1.0000, cells_better_than_lru=0.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=1.5943, mgmt_share_pct=0.8360, speedup_gm_heldout=1.0000, miss_ratio_gm_heldout=1.0000, worst_cell_speedup_heldout=1.0000, generalisation_gap=0.0000
+2026-11-18 18:47:18,900 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'miss_ratio_gm_train': 4, 'mgmt_share_pct': 4}
+2026-11-18 18:47:18,900 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 18:47:18,900 - openevolve.controller - INFO - Adding initial program for island 1 to database
+2026-11-18 18:47:21,151 - openevolve.evaluator - INFO - Evaluated program 52353151-e63d-4baa-aa0b-fe9521196ea4 in 2.25s: combined_score=0.9944, valid=1.0000, speedup_gm_train=0.9910, miss_ratio_gm_train=1.0132, worst_cell_speedup=0.9269, cells_better_than_lru=22.0000, cells_worse_than_lru=14.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.4435, speedup_gm_heldout=0.9908, miss_ratio_gm_heldout=1.0205, worst_cell_speedup_heldout=0.8929, generalisation_gap=0.0002
+2026-11-18 18:47:21,152 - openevolve.database - INFO - New MAP-Elites cell occupied in island 1: {'miss_ratio_gm_train': 7, 'mgmt_share_pct': 0}
+2026-11-18 18:47:21,152 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 18:47:21,152 - openevolve.controller - INFO - Adding initial program for island 2 to database
+2026-11-18 18:47:23,324 - openevolve.evaluator - INFO - Evaluated program e2f2056d-4b2e-43d9-a03e-5126da6aaaf7 in 2.17s: combined_score=1.0222, valid=1.0000, speedup_gm_train=1.0187, miss_ratio_gm_train=0.9859, worst_cell_speedup=1.0015, cells_better_than_lru=36.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.3988, speedup_gm_heldout=1.0227, miss_ratio_gm_heldout=0.9881, worst_cell_speedup_heldout=1.0015, generalisation_gap=-0.0040
+2026-11-18 18:47:23,325 - openevolve.database - INFO - New MAP-Elites cell occupied in island 2: {'miss_ratio_gm_train': 0, 'mgmt_share_pct': 0}
+2026-11-18 18:47:23,325 - openevolve.database - INFO - New best program e2f2056d-4b2e-43d9-a03e-5126da6aaaf7 replaces 30f140c1-25d0-4515-93c6-0d2c61869607 (combined_score: 1.0000 → 1.0222, +0.0222)
+2026-11-18 18:47:23,325 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 18:47:23,327 - openevolve.process_parallel - INFO - Initialized process parallel controller with 4 workers
+2026-11-18 18:47:23,327 - openevolve.process_parallel - INFO - Set max None tasks per child
+2026-11-18 18:47:23,328 - openevolve.process_parallel - INFO - Started process pool with 4 processes
+2026-11-18 18:47:23,328 - openevolve.controller - INFO - Using island-based evolution with 3 islands
+2026-11-18 18:47:23,328 - openevolve.database - INFO - Island Status:
+2026-11-18 18:47:23,328 - openevolve.database - INFO -  * Island 0: 1 programs, best=1.0000, avg=1.0000, diversity=0.00, gen=0 (best: 30f140c1-25d0-4515-93c6-0d2c61869607)
+2026-11-18 18:47:23,328 - openevolve.database - INFO -    Island 1: 1 programs, best=0.9944, avg=0.9944, diversity=0.00, gen=0 (best: 52353151-e63d-4baa-aa0b-fe9521196ea4)
+2026-11-18 18:47:23,328 - openevolve.database - INFO -    Island 2: 1 programs, best=1.0222, avg=1.0222, diversity=0.00, gen=0 (best: e2f2056d-4b2e-43d9-a03e-5126da6aaaf7)
+2026-11-18 18:47:23,328 - openevolve.process_parallel - INFO - Starting process-based evolution from iteration 1 for 50 iterations (total: 51)
+2026-11-18 18:47:23,791 - openevolve.process_parallel - INFO - Early stopping enabled: patience=100, threshold=0.001, metric=combined_score
+2026-11-18 18:47:39,869 - openevolve.process_parallel - WARNING - Iteration 2 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:47:39,881 - openevolve.process_parallel - WARNING - Iteration 4 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:47:39,936 - openevolve.process_parallel - WARNING - Iteration 1 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:47:39,972 - openevolve.process_parallel - WARNING - Iteration 3 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:47:55,944 - openevolve.process_parallel - WARNING - Iteration 6 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:47:55,991 - openevolve.process_parallel - WARNING - Iteration 5 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:47:56,061 - openevolve.process_parallel - WARNING - Iteration 8 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:47:56,113 - openevolve.process_parallel - WARNING - Iteration 7 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:11,935 - openevolve.process_parallel - WARNING - Iteration 9 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:11,980 - openevolve.process_parallel - WARNING - Iteration 10 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:11,980 - openevolve.process_parallel - WARNING - Iteration 11 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:11,981 - openevolve.process_parallel - WARNING - Iteration 12 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:27,744 - openevolve.process_parallel - WARNING - Iteration 16 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:27,937 - openevolve.process_parallel - WARNING - Iteration 13 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:27,961 - openevolve.process_parallel - WARNING - Iteration 15 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:28,081 - openevolve.process_parallel - WARNING - Iteration 14 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:43,776 - openevolve.process_parallel - WARNING - Iteration 17 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:44,249 - openevolve.process_parallel - WARNING - Iteration 19 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:44,675 - openevolve.process_parallel - WARNING - Iteration 18 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:48:44,676 - openevolve.process_parallel - WARNING - Iteration 20 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:00,475 - openevolve.process_parallel - WARNING - Iteration 22 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:00,497 - openevolve.process_parallel - WARNING - Iteration 21 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:01,038 - openevolve.process_parallel - WARNING - Iteration 24 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:01,279 - openevolve.process_parallel - WARNING - Iteration 23 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:16,288 - openevolve.process_parallel - WARNING - Iteration 25 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:16,290 - openevolve.process_parallel - WARNING - Iteration 26 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:17,207 - openevolve.process_parallel - WARNING - Iteration 27 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:17,437 - openevolve.process_parallel - WARNING - Iteration 28 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:31,999 - openevolve.process_parallel - WARNING - Iteration 30 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:32,435 - openevolve.process_parallel - WARNING - Iteration 29 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:33,272 - openevolve.process_parallel - WARNING - Iteration 31 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:33,427 - openevolve.process_parallel - WARNING - Iteration 32 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:47,868 - openevolve.process_parallel - WARNING - Iteration 33 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:48,287 - openevolve.process_parallel - WARNING - Iteration 34 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:49,339 - openevolve.process_parallel - WARNING - Iteration 35 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:49:49,340 - openevolve.process_parallel - WARNING - Iteration 36 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:04,061 - openevolve.process_parallel - WARNING - Iteration 37 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:04,252 - openevolve.process_parallel - WARNING - Iteration 38 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:05,514 - openevolve.process_parallel - WARNING - Iteration 40 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:05,666 - openevolve.process_parallel - WARNING - Iteration 39 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:19,921 - openevolve.process_parallel - WARNING - Iteration 41 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:20,023 - openevolve.process_parallel - WARNING - Iteration 42 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:21,781 - openevolve.process_parallel - WARNING - Iteration 43 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:21,895 - openevolve.process_parallel - WARNING - Iteration 44 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:35,933 - openevolve.process_parallel - WARNING - Iteration 45 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:36,094 - openevolve.process_parallel - WARNING - Iteration 46 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:38,088 - openevolve.process_parallel - WARNING - Iteration 48 error [diff]: LLM generation failed: Error code: 404
+2026-11-18 18:50:38,251 - openevolve.process_parallel - WARNING - Iteration 47 error [diff]: LLM generation failed: Error code: 404

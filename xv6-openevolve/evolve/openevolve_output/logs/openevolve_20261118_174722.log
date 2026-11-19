@@ -1,0 +1,45 @@
+2026-11-18 17:47:22,309 - openevolve.controller - INFO - Logging to openevolve_output/logs/openevolve_20261118_174722.log
+2026-11-18 17:47:22,336 - openevolve.controller - INFO - Set random seed to 42 for reproducibility
+2026-11-18 17:47:22,337 - openevolve.llm.claude_code - INFO - Initialized ClaudeCodeLLM with model: sonnet
+2026-11-18 17:47:22,337 - openevolve.llm.claude_code - INFO - Initialized ClaudeCodeLLM with model: opus
+2026-11-18 17:47:22,337 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: sonnet (weight: 0.80), opus (weight: 0.20)
+2026-11-18 17:47:22,337 - openevolve.llm.claude_code - INFO - Initialized ClaudeCodeLLM with model: sonnet
+2026-11-18 17:47:22,337 - openevolve.llm.claude_code - INFO - Initialized ClaudeCodeLLM with model: opus
+2026-11-18 17:47:22,337 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: sonnet (weight: 0.80), opus (weight: 0.20)
+2026-11-18 17:47:22,345 - openevolve.prompt.sampler - INFO - Initialized prompt sampler
+2026-11-18 17:47:22,345 - openevolve.prompt.sampler - INFO - Set custom templates: system=evaluator_system_message, user=None
+2026-11-18 17:47:22,346 - openevolve.database - INFO - Initialized program database with 0 programs
+2026-11-18 17:47:22,349 - openevolve.evaluator - INFO - Successfully loaded evaluation function from evaluator.py
+2026-11-18 17:47:22,350 - openevolve.evaluator - INFO - Initialized evaluator with evaluator.py
+2026-11-18 17:47:22,350 - openevolve.controller - INFO - Initialized OpenEvolve with seeds/lru.h
+2026-11-18 17:47:22,350 - openevolve.controller - INFO - Adding initial program to database
+2026-11-18 17:47:25,070 - openevolve.evaluator - INFO - Evaluated program bc613685-d709-4d2a-b3d7-2a9f3a2bfa8f in 2.72s: combined_score=1.0000, valid=1.0000, speedup_gm_train=1.0000, miss_ratio_gm_train=1.0000, worst_cell_speedup=1.0000, cells_better_than_lru=0.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=1.5943, mgmt_share_pct=0.8360, speedup_gm_heldout=1.0000, miss_ratio_gm_heldout=1.0000, worst_cell_speedup_heldout=1.0000, generalisation_gap=0.0000
+2026-11-18 17:47:25,070 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'miss_ratio_gm_train': 4, 'mgmt_share_pct': 4}
+2026-11-18 17:47:25,070 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 17:47:25,070 - openevolve.controller - INFO - Adding initial program for island 1 to database
+2026-11-18 17:47:28,477 - openevolve.evaluator - INFO - Evaluated program bcd41bbf-ffd9-41c1-8822-4b54f42d5870 in 3.41s: combined_score=0.9944, valid=1.0000, speedup_gm_train=0.9910, miss_ratio_gm_train=1.0132, worst_cell_speedup=0.9269, cells_better_than_lru=22.0000, cells_worse_than_lru=14.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.4435, speedup_gm_heldout=0.9908, miss_ratio_gm_heldout=1.0205, worst_cell_speedup_heldout=0.8929, generalisation_gap=0.0002
+2026-11-18 17:47:28,477 - openevolve.database - INFO - New MAP-Elites cell occupied in island 1: {'miss_ratio_gm_train': 7, 'mgmt_share_pct': 0}
+2026-11-18 17:47:28,478 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 17:47:28,479 - openevolve.controller - INFO - Adding initial program for island 2 to database
+2026-11-18 17:47:31,858 - openevolve.evaluator - INFO - Evaluated program e943c273-a8aa-4a4d-96de-209679b3e64b in 3.38s: combined_score=1.0222, valid=1.0000, speedup_gm_train=1.0187, miss_ratio_gm_train=0.9859, worst_cell_speedup=1.0015, cells_better_than_lru=36.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.3988, speedup_gm_heldout=1.0227, miss_ratio_gm_heldout=0.9881, worst_cell_speedup_heldout=1.0015, generalisation_gap=-0.0040
+2026-11-18 17:47:31,858 - openevolve.database - INFO - New MAP-Elites cell occupied in island 2: {'miss_ratio_gm_train': 0, 'mgmt_share_pct': 0}
+2026-11-18 17:47:31,859 - openevolve.database - INFO - New best program e943c273-a8aa-4a4d-96de-209679b3e64b replaces bc613685-d709-4d2a-b3d7-2a9f3a2bfa8f (combined_score: 1.0000 → 1.0222, +0.0222)
+2026-11-18 17:47:31,859 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 17:47:31,877 - openevolve.process_parallel - INFO - Initialized process parallel controller with 4 workers
+2026-11-18 17:47:31,877 - openevolve.process_parallel - INFO - Set max None tasks per child
+2026-11-18 17:47:31,878 - openevolve.process_parallel - INFO - Started process pool with 4 processes
+2026-11-18 17:47:31,878 - openevolve.controller - INFO - Using island-based evolution with 3 islands
+2026-11-18 17:47:31,878 - openevolve.database - INFO - Island Status:
+2026-11-18 17:47:31,878 - openevolve.database - INFO -  * Island 0: 1 programs, best=1.0000, avg=1.0000, diversity=0.00, gen=0 (best: bc613685-d709-4d2a-b3d7-2a9f3a2bfa8f)
+2026-11-18 17:47:31,878 - openevolve.database - INFO -    Island 1: 1 programs, best=0.9944, avg=0.9944, diversity=0.00, gen=0 (best: bcd41bbf-ffd9-41c1-8822-4b54f42d5870)
+2026-11-18 17:47:31,878 - openevolve.database - INFO -    Island 2: 1 programs, best=1.0222, avg=1.0222, diversity=0.00, gen=0 (best: e943c273-a8aa-4a4d-96de-209679b3e64b)
+2026-11-18 17:47:31,878 - openevolve.process_parallel - INFO - Starting process-based evolution from iteration 1 for 50 iterations (total: 51)
+2026-11-18 17:47:32,632 - openevolve.process_parallel - INFO - Early stopping enabled: patience=100, threshold=0.001, metric=combined_score
+2026-11-18 17:47:47,980 - openevolve.process_parallel - WARNING - Iteration 1 error [diff]: LLM generation failed: [Errno 2] No such file or directory: 'claude'
+2026-11-18 17:47:47,980 - openevolve.process_parallel - WARNING - Iteration 2 error [diff]: LLM generation failed: [Errno 2] No such file or directory: 'claude'
+2026-11-18 17:47:47,981 - openevolve.process_parallel - WARNING - Iteration 3 error [diff]: LLM generation failed: [Errno 2] No such file or directory: 'claude'
+2026-11-18 17:47:47,982 - openevolve.process_parallel - WARNING - Iteration 4 error [diff]: LLM generation failed: [Errno 2] No such file or directory: 'claude'
+2026-11-18 17:48:03,058 - openevolve.process_parallel - WARNING - Iteration 6 error [diff]: LLM generation failed: [Errno 2] No such file or directory: 'claude'
+2026-11-18 17:48:03,059 - openevolve.process_parallel - WARNING - Iteration 8 error [diff]: LLM generation failed: [Errno 2] No such file or directory: 'claude'
+2026-11-18 17:48:03,203 - openevolve.process_parallel - WARNING - Iteration 5 error [diff]: LLM generation failed: [Errno 2] No such file or directory: 'claude'
+2026-11-18 17:48:03,204 - openevolve.process_parallel - WARNING - Iteration 7 error [diff]: LLM generation failed: [Errno 2] No such file or directory: 'claude'

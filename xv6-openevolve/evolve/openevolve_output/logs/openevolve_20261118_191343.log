@@ -1,0 +1,57 @@
+2026-11-18 19:13:43,500 - openevolve.controller - INFO - Logging to openevolve_output/logs/openevolve_20261118_191343.log
+2026-11-18 19:13:43,504 - openevolve.controller - INFO - Set random seed to 42 for reproducibility
+2026-11-18 19:13:43,536 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: gemini-3.1-flash-lite
+2026-11-18 19:13:43,541 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: gemini-3.7-flash
+2026-11-18 19:13:43,541 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: gemini-3.1-flash-lite (weight: 0.80), gemini-3.7-flash (weight: 0.20)
+2026-11-18 19:13:43,556 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: gemini-3.1-flash-lite (weight: 0.80), gemini-3.7-flash (weight: 0.20)
+2026-11-18 19:13:43,558 - openevolve.prompt.sampler - INFO - Initialized prompt sampler
+2026-11-18 19:13:43,559 - openevolve.prompt.sampler - INFO - Set custom templates: system=evaluator_system_message, user=None
+2026-11-18 19:13:43,560 - openevolve.database - INFO - Initialized program database with 0 programs
+2026-11-18 19:13:43,562 - openevolve.evaluator - INFO - Successfully loaded evaluation function from evaluator.py
+2026-11-18 19:13:43,562 - openevolve.evaluator - INFO - Initialized evaluator with evaluator.py
+2026-11-18 19:13:43,562 - openevolve.controller - INFO - Initialized OpenEvolve with seeds/lru.h
+2026-11-18 19:13:43,562 - openevolve.controller - INFO - Adding initial program to database
+2026-11-18 19:13:45,666 - openevolve.evaluator - INFO - Evaluated program de84bbee-4fca-4fe1-a661-64ad369b1875 in 2.10s: combined_score=1.0000, valid=1.0000, speedup_gm_train=1.0000, miss_ratio_gm_train=1.0000, worst_cell_speedup=1.0000, cells_better_than_lru=0.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=1.5943, mgmt_share_pct=0.8360, speedup_gm_heldout=1.0000, miss_ratio_gm_heldout=1.0000, worst_cell_speedup_heldout=1.0000, generalisation_gap=0.0000
+2026-11-18 19:13:45,667 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'miss_ratio_gm_train': 4, 'mgmt_share_pct': 4}
+2026-11-18 19:13:45,667 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 19:13:45,667 - openevolve.controller - INFO - Adding initial program for island 1 to database
+2026-11-18 19:13:47,818 - openevolve.evaluator - INFO - Evaluated program 85c2a05d-0bda-4b7d-8254-b91b5999757f in 2.15s: combined_score=0.9944, valid=1.0000, speedup_gm_train=0.9910, miss_ratio_gm_train=1.0132, worst_cell_speedup=0.9269, cells_better_than_lru=22.0000, cells_worse_than_lru=14.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.4435, speedup_gm_heldout=0.9908, miss_ratio_gm_heldout=1.0205, worst_cell_speedup_heldout=0.8929, generalisation_gap=0.0002
+2026-11-18 19:13:47,818 - openevolve.database - INFO - New MAP-Elites cell occupied in island 1: {'miss_ratio_gm_train': 7, 'mgmt_share_pct': 0}
+2026-11-18 19:13:47,818 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 19:13:47,818 - openevolve.controller - INFO - Adding initial program for island 2 to database
+2026-11-18 19:13:49,863 - openevolve.evaluator - INFO - Evaluated program 90702bdf-5b7c-4607-91e1-554d2b680613 in 2.05s: combined_score=1.0222, valid=1.0000, speedup_gm_train=1.0187, miss_ratio_gm_train=0.9859, worst_cell_speedup=1.0015, cells_better_than_lru=36.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.3988, speedup_gm_heldout=1.0227, miss_ratio_gm_heldout=0.9881, worst_cell_speedup_heldout=1.0015, generalisation_gap=-0.0040
+2026-11-18 19:13:49,864 - openevolve.database - INFO - New MAP-Elites cell occupied in island 2: {'miss_ratio_gm_train': 0, 'mgmt_share_pct': 0}
+2026-11-18 19:13:49,864 - openevolve.database - INFO - New best program 90702bdf-5b7c-4607-91e1-554d2b680613 replaces de84bbee-4fca-4fe1-a661-64ad369b1875 (combined_score: 1.0000 → 1.0222, +0.0222)
+2026-11-18 19:13:49,864 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-11-18 19:13:49,866 - openevolve.process_parallel - INFO - Initialized process parallel controller with 4 workers
+2026-11-18 19:13:49,866 - openevolve.process_parallel - INFO - Set max None tasks per child
+2026-11-18 19:13:49,867 - openevolve.process_parallel - INFO - Started process pool with 4 processes
+2026-11-18 19:13:49,867 - openevolve.controller - INFO - Using island-based evolution with 3 islands
+2026-11-18 19:13:49,867 - openevolve.database - INFO - Island Status:
+2026-11-18 19:13:49,867 - openevolve.database - INFO -  * Island 0: 1 programs, best=1.0000, avg=1.0000, diversity=0.00, gen=0 (best: de84bbee-4fca-4fe1-a661-64ad369b1875)
+2026-11-18 19:13:49,867 - openevolve.database - INFO -    Island 1: 1 programs, best=0.9944, avg=0.9944, diversity=0.00, gen=0 (best: 85c2a05d-0bda-4b7d-8254-b91b5999757f)
+2026-11-18 19:13:49,867 - openevolve.database - INFO -    Island 2: 1 programs, best=1.0222, avg=1.0222, diversity=0.00, gen=0 (best: 90702bdf-5b7c-4607-91e1-554d2b680613)
+2026-11-18 19:13:49,867 - openevolve.process_parallel - INFO - Starting process-based evolution from iteration 1 for 50 iterations (total: 51)
+2026-11-18 19:13:50,327 - openevolve.process_parallel - INFO - Early stopping enabled: patience=100, threshold=0.001, metric=combined_score
+2026-11-18 19:13:53,766 - openevolve.process_parallel - WARNING - Iteration 3 error [diff]: Unmatched SEARCH/REPLACE delimiter outside a diff block | tokens: 4981 (prompt: 4576, completion: 405)
+2026-11-18 19:13:55,714 - openevolve.process_parallel - WARNING - Iteration 2 error [diff]: Unmatched SEARCH/REPLACE delimiter outside a diff block | tokens: 6221 (prompt: 5057, completion: 1164)
+2026-11-18 19:13:56,927 - openevolve.database - INFO - New MAP-Elites cell occupied in island 1: {'miss_ratio_gm_train': 0, 'mgmt_share_pct': 0}
+2026-11-18 19:13:56,928 - openevolve.process_parallel - INFO - Iteration 4: Program 8bb38950-7369-49fc-9564-92afe35fb85f (parent: 85c2a05d-0bda-4b7d-8254-b91b5999757f) completed in 6.54s | tokens: 5008 (prompt: 4576, completion: 432)
+2026-11-18 19:13:56,928 - openevolve.process_parallel - INFO - Metrics: combined_score=1.0222, valid=1.0000, speedup_gm_train=1.0187, miss_ratio_gm_train=0.9859, worst_cell_speedup=1.0015, cells_better_than_lru=36.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.3988, speedup_gm_heldout=1.0227, miss_ratio_gm_heldout=0.9881, worst_cell_speedup_heldout=1.0015, generalisation_gap=-0.0040
+2026-11-18 19:13:58,453 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'miss_ratio_gm_train': 4, 'mgmt_share_pct': 7}
+2026-11-18 19:13:58,453 - openevolve.process_parallel - INFO - Iteration 1: Program b53fed2f-afe1-4667-9de9-e3e59385d118 (parent: de84bbee-4fca-4fe1-a661-64ad369b1875) completed in 7.98s | tokens: 5669 (prompt: 5057, completion: 612)
+2026-11-18 19:13:58,453 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9981, valid=1.0000, speedup_gm_train=1.0000, miss_ratio_gm_train=1.0000, worst_cell_speedup=1.0000, cells_better_than_lru=0.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=2.3756, mgmt_share_pct=0.8360, speedup_gm_heldout=1.0000, miss_ratio_gm_heldout=1.0000, worst_cell_speedup_heldout=1.0000, generalisation_gap=0.0000
+2026-11-18 19:14:02,360 - openevolve.process_parallel - WARNING - Iteration 6 error [diff]: None of the 1 SEARCH block(s) matched the parent program | tokens: 5370 (prompt: 4545, completion: 825)
+2026-11-18 19:14:07,359 - openevolve.process_parallel - INFO - Iteration 9: Program 12c37c47-c2ae-4c1e-abfe-3efd4d7e42e8 (parent: 85c2a05d-0bda-4b7d-8254-b91b5999757f) completed in 5.00s | tokens: 6916 (prompt: 6468, completion: 448)
+2026-11-18 19:14:07,359 - openevolve.process_parallel - INFO - Metrics: combined_score=1.0222, valid=1.0000, speedup_gm_train=1.0187, miss_ratio_gm_train=0.9859, worst_cell_speedup=1.0015, cells_better_than_lru=36.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.3988, speedup_gm_heldout=1.0227, miss_ratio_gm_heldout=0.9881, worst_cell_speedup_heldout=1.0015, generalisation_gap=-0.0040
+2026-11-18 19:14:15,757 - openevolve.process_parallel - WARNING - Iteration 10 error [diff]: Unmatched SEARCH/REPLACE delimiter outside a diff block | tokens: 8356 (prompt: 7272, completion: 1084)
+2026-11-18 19:15:13,928 - openevolve.controller - INFO - Received signal 2, initiating graceful shutdown...
+2026-11-18 19:15:13,929 - openevolve.process_parallel - INFO - Graceful shutdown requested...
+2026-11-18 19:15:13,938 - openevolve.process_parallel - INFO - Shutdown requested, canceling remaining evaluations...
+2026-11-18 19:15:13,938 - openevolve.process_parallel - INFO - ✅ Evolution completed - Shutdown requested
+2026-11-18 19:15:13,938 - openevolve.process_parallel - INFO - 📊 Total LLM Token Usage (7 calls): total_tokens=42521 (prompt_tokens=37551, completion_tokens=4970)
+2026-11-18 19:15:13,938 - openevolve.controller - INFO - Evolution stopped due to shutdown request
+2026-11-18 19:15:13,950 - openevolve.process_parallel - INFO - Stopped process pool
+2026-11-18 19:15:13,950 - openevolve.controller - INFO - Using tracked best program: 90702bdf-5b7c-4607-91e1-554d2b680613
+2026-11-18 19:15:13,950 - openevolve.controller - INFO - Evolution complete. Best program has metrics: combined_score=1.0222, valid=1.0000, speedup_gm_train=1.0187, miss_ratio_gm_train=0.9859, worst_cell_speedup=1.0015, cells_better_than_lru=36.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=0.2112, mgmt_share_pct=0.3988, speedup_gm_heldout=1.0227, miss_ratio_gm_heldout=0.9881, worst_cell_speedup_heldout=1.0015, generalisation_gap=-0.0040
+2026-11-18 19:15:13,951 - openevolve.controller - INFO - Saved best program to openevolve_output/best/best_program.h with program info to openevolve_output/best/best_program_info.json
