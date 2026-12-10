@@ -42,14 +42,13 @@
 
 // EVOLVE-BLOCK-START
 // Per-buffer and global policy state (evolvable).
-// LRU seed: doubly linked recency list expressed with buffer indices.
+// Clock seed: one reference bit per buffer and a circulating hand.
 struct pol_meta {
-  int newer;   // neighbour towards MRU, -1 at the head
-  int older;   // neighbour towards LRU, -1 at the tail
+  unsigned char ref;   // 1 = recently referenced
+  unsigned char age;   // aging counter, 0 = ready to evict
 };
 struct pol_global {
-  int head;    // MRU buffer
-  int tail;    // LRU buffer
+  int hand;            // next buffer the hand will examine
 };
 // EVOLVE-BLOCK-END
 
@@ -58,69 +57,56 @@ static struct pol_global pol_pg;
 
 // EVOLVE-BLOCK-START
 // Policy hooks (evolvable).
-// LRU seed: move a buffer to the MRU end when released, evict from the LRU end.
-static void
-lru_unlink(int i)
-{
-  int nw = P_GET(i, newer), ol = P_GET(i, older);
-
-  if(nw >= 0) P_SET(nw, older, ol); else G_SET(head, ol);
-  if(ol >= 0) P_SET(ol, newer, nw); else G_SET(tail, nw);
-}
-
-static void
-lru_push_head(int i)
-{
-  int h = G_GET(head);
-
-  P_SET(i, newer, -1);
-  P_SET(i, older, h);
-  if(h >= 0) P_SET(h, newer, i); else G_SET(tail, i);
-  G_SET(head, i);
-}
-
+// Clock-NR: second chance; reference bit set only on re-reference (hit).
 static void
 pol_init(void)
 {
-  int i;
-
-  // same canonical cold-start order as xv6: buffer 0 is the first victim
-  for(i = 0; i < NBUF; i++){
-    P_SET(i, newer, i + 1 < NBUF ? i + 1 : -1);
-    P_SET(i, older, i - 1);
-  }
-  G_SET(head, NBUF - 1);
-  G_SET(tail, 0);
+  G_SET(hand, 0);
 }
 
 static void
 pol_on_hit(int i)
 {
-  (void)i;
+  P_SET(i, ref, 1);
+  P_SET(i, age, 255);   // reset aging counter on hit
 }
 
 static void
 pol_on_load(int i, uint blockno, uint old)
 {
-  (void)i; (void)blockno; (void)old;
+  (void)blockno; (void)old;
+  P_SET(i, ref, 0);
+  P_SET(i, age, 0);     // start aging from zero when a new block is loaded
 }
 
 static void
 pol_on_release(int i)
 {
-  lru_unlink(i);
-  lru_push_head(i);
+  (void)i;
 }
 
 static int
 pol_victim(uint blockno)
 {
-  int i;
-
+  int h = G_GET(hand), i;
   (void)blockno;
-  for(i = G_GET(tail); i >= 0; i = P_GET(i, newer))
-    if(pol_cand_ok(i))
+  for(;;){
+    i = h;
+    h = (h + 1) % NBUF;
+    if(!pol_cand_ok(i))
+      continue;
+    if(P_GET(i, ref)){
+      P_SET(i, ref, 0);
+      P_SET(i, age, 255);     // give a fresh aging counter
+      continue;
+    }
+    int age = P_GET(i, age);
+    if(age == 0){
+      G_SET(hand, h);
       return i;
-  return 0;   // nothing evictable: the framework will report it
+    }
+    P_SET(i, age, age-1);     // decrement aging counter
+  }
+  /* unreachable */
 }
 // EVOLVE-BLOCK-END

@@ -11,7 +11,7 @@ language: "c"
 file_suffix: ".h"
 
 # Only the two EVOLVE-BLOCK regions may change; OpenEvolve reverts every edit outside them
-# (the frame holds the cost-counting macros, so the LLM cannot touch the accounting).
+# (the frame holds the cost-counting macros, so LLM cannot touch the accounting).
 diff_based_evolution: true
 enforce_evolve_blocks: true
 max_code_length: 20000
@@ -25,34 +25,22 @@ early_stopping_metric: "combined_score"
 # OPTION B: any OpenAI-compatible endpoint -- comment out Option A and use the block below.
 # ---------------------------------------------------------------------------------------
 llm:
-  provider: "claude_code"
+  provider: "openai"
+  api_base: "https://api.groq.com/openai/v1"
+  api_key: ${GROQ_API_KEY}
   models:
-    - name: "sonnet"
-      weight: 0.8
-      max_tokens: 16000
+    - name: "openai/gpt-oss-20b"
+      weight: 1.0
+      max_tokens: 2048
       timeout: 300
-      max_budget_usd: 1.0
-    - name: "opus"
-      weight: 0.2
-      max_tokens: 16000
-      timeout: 400
-      max_budget_usd: 2.0
   retries: 3
   retry_delay: 5
-  # --- OPTION B ---------------------------------------------------------------------
-  # api_base: "https://api.openai.com/v1"          # or your provider's OpenAI-compatible URL
-  # api_key: ${OPENAI_API_KEY}
-  # models:
-  #   - name: "REPLACE_WITH_YOUR_MODEL"
-  #     weight: 1.0
-  # temperature: 0.7
-  # max_tokens: 16000
 
 prompt:
-  num_top_programs: 3
-  num_diverse_programs: 2
-  include_artifacts: true
-  max_artifact_bytes: 8192
+  num_top_programs: 1
+  num_diverse_programs: 0
+  include_artifacts: false
+  max_artifact_bytes: 2048
   system_message: |
     You are an expert operating-systems engineer designing the BLOCK REPLACEMENT POLICY of the xv6
     buffer cache. You edit only the two EVOLVE-BLOCK regions of policy_evolve.h (a C header compiled
@@ -113,5 +101,5 @@ database:
 evaluator:
   timeout: 180
   max_retries: 1
-  parallel_evaluations: 4
+  parallel_evaluations: 1
   cascade_evaluation: false        # evaluator.py does its own staged early-exit
