@@ -1,0 +1,86 @@
+2026-12-11 23:47:33,430 - openevolve.controller - INFO - Logging to openevolve_groq_20261211_234732_lru/logs/openevolve_20261211_234733.log
+2026-12-11 23:47:33,455 - openevolve.controller - INFO - Set random seed to 42 for reproducibility
+2026-12-11 23:47:33,526 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: openai/gpt-oss-20b
+2026-12-11 23:47:33,527 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: openai/gpt-oss-20b (weight: 1.00)
+2026-12-11 23:47:33,568 - openevolve.prompt.sampler - INFO - Initialized prompt sampler
+2026-12-11 23:47:33,569 - openevolve.prompt.sampler - INFO - Set custom templates: system=evaluator_system_message, user=None
+2026-12-11 23:47:33,569 - openevolve.database - INFO - Initialized program database with 0 programs
+2026-12-11 23:47:33,574 - openevolve.evaluator - INFO - Successfully loaded evaluation function from evaluator.py
+2026-12-11 23:47:33,574 - openevolve.evaluator - INFO - Initialized evaluator with evaluator.py
+2026-12-11 23:47:33,574 - openevolve.controller - INFO - Initialized OpenEvolve with seeds/lru.h
+2026-12-11 23:47:33,575 - openevolve.evolution_trace - INFO - Evolution tracer initialized: openevolve_groq_20261211_234732_lru/evolution_trace.jsonl
+2026-12-11 23:47:33,575 - openevolve.controller - INFO - Evolution tracing enabled: openevolve_groq_20261211_234732_lru/evolution_trace.jsonl
+2026-12-11 23:47:33,575 - openevolve.controller - INFO - Adding initial program to database
+2026-12-11 23:47:37,028 - openevolve.evaluator - INFO - Evaluated program bfc23760-27de-40c6-9e8f-b8460dca07a7 in 3.45s: combined_score=1.0000, valid=1.0000, speedup_gm_train=1.0000, miss_ratio_gm_train=1.0000, worst_cell_speedup=1.0000, cells_better_than_lru=0.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=1.5943, mgmt_share_pct=0.8360, speedup_gm_heldout=1.0000, miss_ratio_gm_heldout=1.0000, worst_cell_speedup_heldout=1.0000, generalisation_gap=0.0000
+2026-12-11 23:47:37,028 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'complexity': 5, 'diversity': 0}
+2026-12-11 23:47:37,029 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-12-11 23:47:37,031 - openevolve.process_parallel - INFO - Initialized process parallel controller with 1 workers
+2026-12-11 23:47:37,032 - openevolve.process_parallel - INFO - Set max None tasks per child
+2026-12-11 23:47:37,033 - openevolve.process_parallel - INFO - Started process pool with 1 processes
+2026-12-11 23:47:37,033 - openevolve.controller - INFO - Using island-based evolution with 1 islands
+2026-12-11 23:47:37,033 - openevolve.database - INFO - Island Status:
+2026-12-11 23:47:37,033 - openevolve.database - INFO -  * Island 0: 1 programs, best=1.0000, avg=1.0000, diversity=0.00, gen=0 (best: bfc23760-27de-40c6-9e8f-b8460dca07a7)
+2026-12-11 23:47:37,033 - openevolve.process_parallel - INFO - Starting process-based evolution from iteration 1 for 5 iterations (total: 6)
+2026-12-11 23:47:37,041 - openevolve.process_parallel - INFO - Early stopping enabled: patience=100, threshold=0.001, metric=combined_score
+2026-12-11 23:47:37,095 - openevolve.prompt.sampler - INFO - Set custom templates: system=evaluator_system_message, user=None
+2026-12-11 23:47:37,102 - openevolve.evaluator - INFO - Successfully loaded evaluation function from evaluator.py
+2026-12-11 23:47:37,102 - openevolve.evaluator - INFO - Initialized evaluator with evaluator.py
+2026-12-11 23:47:37,104 - openevolve.llm.ensemble - INFO - Sampled model: openai/gpt-oss-20b
+2026-12-11 23:47:40,917 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-11 23:47:40,935 - openevolve.llm.openai - INFO - LLM Token Usage (openai/gpt-oss-20b): prompt_tokens=4067, completion_tokens=2909, total_tokens=6976
+2026-12-11 23:47:43,784 - openevolve.evaluator - INFO - Evaluated program aee5518a-59f2-405c-84ee-303eb66e05ba in 2.85s: combined_score=0.5871, valid=1.0000, speedup_gm_train=0.5883, miss_ratio_gm_train=1.7157, worst_cell_speedup=0.0716, cells_better_than_lru=2.0000, cells_worse_than_lru=28.0000, mem_policy_pct_of_data=2.3915, mgmt_share_pct=0.3255, speedup_gm_heldout=0.4099, miss_ratio_gm_heldout=2.5105, worst_cell_speedup_heldout=0.0327, generalisation_gap=0.1784
+2026-12-11 23:47:43,785 - openevolve.llm.ensemble - INFO - Sampled model: openai/gpt-oss-20b
+2026-12-11 23:47:43,789 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'complexity': 9, 'diversity': 5}
+2026-12-11 23:47:43,795 - openevolve.process_parallel - INFO - Iteration 1: Program aee5518a-59f2-405c-84ee-303eb66e05ba (parent: bfc23760-27de-40c6-9e8f-b8460dca07a7) completed in 6.68s | tokens: 6976 (prompt: 4067, completion: 2909)
+2026-12-11 23:47:43,795 - openevolve.process_parallel - INFO - Metrics: combined_score=0.5871, valid=1.0000, speedup_gm_train=0.5883, miss_ratio_gm_train=1.7157, worst_cell_speedup=0.0716, cells_better_than_lru=2.0000, cells_worse_than_lru=28.0000, mem_policy_pct_of_data=2.3915, mgmt_share_pct=0.3255, speedup_gm_heldout=0.4099, miss_ratio_gm_heldout=2.5105, worst_cell_speedup_heldout=0.0327, generalisation_gap=0.1784
+2026-12-11 23:47:44,289 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-11 23:47:44,291 - openai._base_client - INFO - Retrying request in 18.000000 seconds (retry 1 of 3)
+2026-12-11 23:48:05,110 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-11 23:48:05,113 - openevolve.llm.openai - INFO - LLM Token Usage (openai/gpt-oss-20b): prompt_tokens=4067, completion_tokens=3072, total_tokens=7139
+2026-12-11 23:48:05,125 - openevolve.process_parallel - WARNING - Iteration 2 error [diff]: Unmatched SEARCH/REPLACE delimiter outside a diff block | tokens: 7139 (prompt: 4067, completion: 3072)
+2026-12-11 23:48:05,126 - openevolve.llm.ensemble - INFO - Sampled model: openai/gpt-oss-20b
+2026-12-11 23:48:05,372 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-11 23:48:05,373 - openai._base_client - INFO - Retrying request in 34.000000 seconds (retry 1 of 3)
+2026-12-11 23:48:38,287 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-11 23:48:38,288 - openai._base_client - INFO - Retrying request in 22.000000 seconds (retry 2 of 3)
+2026-12-11 23:48:59,290 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-11 23:48:59,291 - openai._base_client - INFO - Retrying request in 1.000000 seconds (retry 3 of 3)
+2026-12-11 23:49:03,342 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-11 23:49:03,344 - openevolve.llm.openai - INFO - LLM Token Usage (openai/gpt-oss-20b): prompt_tokens=4244, completion_tokens=2136, total_tokens=6380
+2026-12-11 23:49:03,345 - openevolve.process_parallel - WARNING - Iteration 3: only 2 of 3 SEARCH block(s) matched the parent program
+2026-12-11 23:49:06,236 - openevolve.evaluator - INFO - Evaluated program 7a4bca37-b19d-47cf-91cd-c777ca71c0bf in 2.89s: combined_score=0.5871, valid=1.0000, speedup_gm_train=0.5883, miss_ratio_gm_train=1.7157, worst_cell_speedup=0.0716, cells_better_than_lru=2.0000, cells_worse_than_lru=28.0000, mem_policy_pct_of_data=2.3915, mgmt_share_pct=0.3255, speedup_gm_heldout=0.4099, miss_ratio_gm_heldout=2.5105, worst_cell_speedup_heldout=0.0327, generalisation_gap=0.1784
+2026-12-11 23:49:06,237 - openevolve.llm.ensemble - INFO - Sampled model: openai/gpt-oss-20b
+2026-12-11 23:49:06,244 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'complexity': 9, 'diversity': 0}
+2026-12-11 23:49:06,245 - openevolve.process_parallel - INFO - Iteration 3: Program 7a4bca37-b19d-47cf-91cd-c777ca71c0bf (parent: aee5518a-59f2-405c-84ee-303eb66e05ba) completed in 61.11s | tokens: 6380 (prompt: 4244, completion: 2136)
+2026-12-11 23:49:06,245 - openevolve.process_parallel - INFO - Metrics: combined_score=0.5871, valid=1.0000, speedup_gm_train=0.5883, miss_ratio_gm_train=1.7157, worst_cell_speedup=0.0716, cells_better_than_lru=2.0000, cells_worse_than_lru=28.0000, mem_policy_pct_of_data=2.3915, mgmt_share_pct=0.3255, speedup_gm_heldout=0.4099, miss_ratio_gm_heldout=2.5105, worst_cell_speedup_heldout=0.0327, generalisation_gap=0.1784
+2026-12-11 23:49:06,465 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-11 23:49:06,466 - openai._base_client - INFO - Retrying request in 42.000000 seconds (retry 1 of 3)
+2026-12-11 23:49:47,338 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-11 23:49:47,348 - openai._base_client - INFO - Retrying request in 1.000000 seconds (retry 2 of 3)
+2026-12-11 23:49:50,849 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-11 23:49:50,851 - openevolve.llm.openai - INFO - LLM Token Usage (openai/gpt-oss-20b): prompt_tokens=4244, completion_tokens=1590, total_tokens=5834
+2026-12-11 23:49:54,084 - openevolve.evaluator - INFO - Evaluated program 331d1f04-d2e8-4f91-a57e-88d3b51d786e in 3.23s: combined_score=0.9949, valid=1.0000, speedup_gm_train=0.9969, miss_ratio_gm_train=0.9999, worst_cell_speedup=0.9884, cells_better_than_lru=0.0000, cells_worse_than_lru=36.0000, mem_policy_pct_of_data=2.3915, mgmt_share_pct=1.1517, speedup_gm_heldout=0.9951, miss_ratio_gm_heldout=1.0001, worst_cell_speedup_heldout=0.9774, generalisation_gap=0.0018
+2026-12-11 23:49:54,085 - openevolve.llm.ensemble - INFO - Sampled model: openai/gpt-oss-20b
+2026-12-11 23:49:54,085 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'complexity': 7, 'diversity': 0}
+2026-12-11 23:49:54,088 - openevolve.process_parallel - INFO - Iteration 4: Program 331d1f04-d2e8-4f91-a57e-88d3b51d786e (parent: aee5518a-59f2-405c-84ee-303eb66e05ba) completed in 47.85s | tokens: 5834 (prompt: 4244, completion: 1590)
+2026-12-11 23:49:54,088 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9949, valid=1.0000, speedup_gm_train=0.9969, miss_ratio_gm_train=0.9999, worst_cell_speedup=0.9884, cells_better_than_lru=0.0000, cells_worse_than_lru=36.0000, mem_policy_pct_of_data=2.3915, mgmt_share_pct=1.1517, speedup_gm_heldout=0.9951, miss_ratio_gm_heldout=1.0001, worst_cell_speedup_heldout=0.9774, generalisation_gap=0.0018
+2026-12-11 23:49:54,323 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-11 23:49:54,324 - openai._base_client - INFO - Retrying request in 26.000000 seconds (retry 1 of 3)
+2026-12-11 23:50:19,204 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 429 Too Many Requests"
+2026-12-11 23:50:19,205 - openai._base_client - INFO - Retrying request in 6.000000 seconds (retry 2 of 3)
+2026-12-11 23:50:27,784 - httpx2 - INFO - HTTP Request: POST https://api.groq.com/openai/v1/chat/completions "HTTP/1.1 200 OK"
+2026-12-11 23:50:27,786 - openevolve.llm.openai - INFO - LLM Token Usage (openai/gpt-oss-20b): prompt_tokens=4244, completion_tokens=3072, total_tokens=7316
+2026-12-11 23:50:27,793 - openevolve.process_parallel - WARNING - Iteration 5 error [diff]: No valid diffs found in response | tokens: 7316 (prompt: 4244, completion: 3072)
+2026-12-11 23:50:27,804 - openevolve.process_parallel - INFO - ✅ Evolution completed - Maximum iterations reached
+2026-12-11 23:50:27,804 - openevolve.process_parallel - INFO - 📊 Total LLM Token Usage (5 calls): total_tokens=33645 (prompt_tokens=20866, completion_tokens=12779)
+2026-12-11 23:50:27,805 - openevolve.controller - INFO - Received signal 15, initiating graceful shutdown...
+2026-12-11 23:50:27,805 - openevolve.process_parallel - INFO - Graceful shutdown requested...
+2026-12-11 23:50:27,812 - openevolve.process_parallel - INFO - Stopped process pool
+2026-12-11 23:50:27,812 - openevolve.evolution_trace - INFO - Evolution tracing complete. Total traces: 3
+2026-12-11 23:50:27,812 - openevolve.evolution_trace - INFO - Improvement rate: 66.67%
+2026-12-11 23:50:27,812 - openevolve.evolution_trace - INFO - Best improvements: {'combined_score': 0.407818952550964, 'valid': 0.0, 'speedup_gm_train': 0.40862847277509806, 'miss_ratio_gm_train': 0.7157004108103424, 'worst_cell_speedup': 0.9168211207173135, 'cells_better_than_lru': 2.0, 'cells_worse_than_lru': 28.0, 'mem_policy_pct_of_data': 0.7971643518518521, 'mgmt_share_pct': 0.826193049664963, 'speedup_gm_heldout': 0.5852320452435378, 'miss_ratio_gm_heldout': 1.510500255278958, 'worst_cell_speedup_heldout': 0.9447091033862672, 'generalisation_gap': 0.17837349059832958}
+2026-12-11 23:50:27,812 - openevolve.evolution_trace - INFO - Worst declines: {'combined_score': -0.4128922010409988, 'valid': 0.0, 'speedup_gm_train': -0.4117267926311363, 'miss_ratio_gm_train': -0.7158060888140483, 'worst_cell_speedup': -0.9283723731206911, 'cells_better_than_lru': -2.0, 'cells_worse_than_lru': 0.0, 'mem_policy_pct_of_data': 0.0, 'mgmt_share_pct': -0.5104908416575782, 'speedup_gm_heldout': -0.590100283229466, 'miss_ratio_gm_heldout': -1.5103613445705135, 'worst_cell_speedup_heldout': -0.9673088960198405, 'generalisation_gap': -0.17660357246843977}
+2026-12-11 23:50:27,812 - openevolve.controller - INFO - Evolution tracer closed
+2026-12-11 23:50:27,812 - openevolve.controller - INFO - Using tracked best program: bfc23760-27de-40c6-9e8f-b8460dca07a7
+2026-12-11 23:50:27,812 - openevolve.controller - INFO - Evolution complete. Best program has metrics: combined_score=1.0000, valid=1.0000, speedup_gm_train=1.0000, miss_ratio_gm_train=1.0000, worst_cell_speedup=1.0000, cells_better_than_lru=0.0000, cells_worse_than_lru=0.0000, mem_policy_pct_of_data=1.5943, mgmt_share_pct=0.8360, speedup_gm_heldout=1.0000, miss_ratio_gm_heldout=1.0000, worst_cell_speedup_heldout=1.0000, generalisation_gap=0.0000
+2026-12-11 23:50:27,814 - openevolve.controller - INFO - Saved best program to openevolve_groq_20261211_234732_lru/best/best_program.h with program info to openevolve_groq_20261211_234732_lru/best/best_program_info.json
