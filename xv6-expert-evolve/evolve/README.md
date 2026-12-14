@@ -111,3 +111,41 @@ python3 evolve/opt_bound.py            # Belady ceiling
 ```
 To try your own policy, copy a seed, edit only the two EVOLVE blocks, and run `python3 evolve/evaluator.py your.h`.
 Kernel check (needs the -m32 toolchain, still no QEMU to build): `bash evolve/install_best.sh evolve/seeds/dual_expert.h 60`.
+
+## Beat the expert with Gemini (`dual_expert.h` = the bar), NO cost model
+```bash
+pip install -e third_party/openevolve
+export GEMINI_API_KEY=...                       # edit model names in config_gemini.yaml if needed
+export XV6_EVO_CPU=3                            # optional: core to time on (best: boot with isolcpus=3)
+bash evolve/run_evolution_gemini.sh 400         # selftests -> noise calibration -> OpenEvolve (3 islands) -> final gate
+python3 evolve/beat_expert.py evolve/openevolve_gemini/best/best_program.h
+```
+**Fitness = `XV6_EVO_FITNESS=pareto`: nothing is priced by assumption.** Four axes, each measured:
+
+| axis | what | how it is obtained | noise |
+|---|---|---|---|
+| miss | miss count, geomean vs LRU | exact counters of the real `bio.c` | none |
+| worst | worst cell vs LRU | exact counters | none |
+| mem | bytes of `pol_meta`+`pol_global` | exact `sizeof` | none |
+| cpu | TSC ticks of the live request loop | `rdtsc` in a timed copy of `bio.c`, see below | calibrated, ~1% |
+
+`combined_score` = min over the four axis gains vs the expert (>1 = better; 1.000 = the expert), so a candidate scores above 1 only when it is
+better on every axis. A policy that cuts misses but costs more CPU is a **TRADE-OFF** (Pareto-incomparable), not a win. Knobs:
+`XV6_EVO_AXES=miss,worst,cpu,mem` (subset), `XV6_EVO_CPU_REQUIRE=tie|win` (tie: cpu may equal the expert within noise; win: must be significantly faster).
+
+**Real ticks without non-determinism**
+* The timed copy of `bio.c` (made at build time; your tree is untouched) wraps only the live request loop in `host_timer_start/stop`
+  and skips the per-request O(NBUF) debug assertion `bcache_check()` (policy independent, ~90% of the cycles otherwise; it still runs at cold start and after the run).
+  Counters of the timed build equal the plain build exactly (`selftest_timing.py`).
+* One process runs warmup + REPS identical repetitions (each with its own cold start); the block statistic is the **minimum** (noise only adds time).
+* Candidate and expert are measured in interleaved blocks (A B / B A) on one pinned CPU with ASLR off; the cell ratio is the median over blocks,
+  the aggregate is the geomean over cells with a 95% bootstrap CI over blocks.
+* `calibrate.py` measures the expert against an identical second build of itself -> noise floor `nf`; cpu differences within `nf` are a TIE.
+* Timing sections are serialised across OpenEvolve workers with a file lock. Candidates whose exact axes are already clearly worse (<0.97) are not timed.
+* `beat_expert.py` is the final gate (train + held-out, 12 blocks x 20 reps): verdict BEATS / DOMINATES / TRADE-OFF.
+* Limits: this measures CPU cost of the policy path on the host; it does not include disk latency (a miss is counted, not timed), and ticks are
+  specific to your CPU. Confirm the winner in xv6 (`bcbench`). Quiet machine: `sudo cpupower frequency-set -g performance`, turbo off, nothing else running.
+
+Why the Groq runs never beat the expert: 429 rate limits plus every completion truncated at 3072 tokens, so ~5 iterations per island ran and every
+diff was rejected. This config uses full-file rewrites and `max_tokens: 32000`. Hand tweaks of the expert (counter range, ghost size, GCLOCK cap) all
+score slightly below it: it is a local optimum, so wins need structural changes. The old modeled-cost fitness (`win_all`) is kept; its final gate is `beat_expert_modeled.py`.
