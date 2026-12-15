@@ -1,0 +1,24 @@
+{
+  "id": "bfc23760-27de-40c6-9e8f-b8460dca07a7",
+  "generation": 0,
+  "iteration": 0,
+  "timestamp": 1797011257.0289204,
+  "parent_id": null,
+  "metrics": {
+    "combined_score": 1.0,
+    "valid": 1.0,
+    "speedup_gm_train": 1.0,
+    "miss_ratio_gm_train": 1.0,
+    "worst_cell_speedup": 1.0,
+    "cells_better_than_lru": 0.0,
+    "cells_worse_than_lru": 0.0,
+    "mem_policy_pct_of_data": 1.5943287037037037,
+    "mgmt_share_pct": 0.8360119907035535,
+    "speedup_gm_heldout": 1.0,
+    "miss_ratio_gm_heldout": 1.0,
+    "worst_cell_speedup_heldout": 1.0,
+    "generalisation_gap": 0.0
+  },
+  "language": "c",
+  "saved_at": 1797011427.8148155
+}

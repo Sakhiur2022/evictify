@@ -1,0 +1,24 @@
+{
+  "id": "ae06f190-ba60-4327-b03a-83658ad5dc8f",
+  "generation": 1,
+  "iteration": 2,
+  "timestamp": 1796930355.8545902,
+  "parent_id": "1a4ddf5a-e885-422e-af58-ac37fd52c95e",
+  "metrics": {
+    "combined_score": 1.0224367669009542,
+    "valid": 1.0,
+    "speedup_gm_train": 1.0189154667116145,
+    "miss_ratio_gm_train": 0.9859497918405583,
+    "worst_cell_speedup": 1.001745727332354,
+    "cells_better_than_lru": 36.0,
+    "cells_worse_than_lru": 0.0,
+    "mem_policy_pct_of_data": 0.21122685185185186,
+    "mgmt_share_pct": 0.3741248256528011,
+    "speedup_gm_heldout": 1.022956073247606,
+    "miss_ratio_gm_heldout": 0.9880647994533169,
+    "worst_cell_speedup_heldout": 1.0017446366960236,
+    "generalisation_gap": -0.004040606535991476
+  },
+  "language": "c",
+  "saved_at": 1796930484.5964634
+}

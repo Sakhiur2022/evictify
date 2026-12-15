@@ -10,7 +10,10 @@
 // Legacy form still accepted:  bcbench <scan> <rounds>   (= hotscan)
 // NBUF is a compile-time kernel setting; use make NBUF=60.
 
-static char *names[] = { "toy", "seq", "hotscan", "wset", "pollute", "mixed", "safety", "zipf", "loop" };
+static char *names[] = {
+  "toy", "seq", "hotscan", "wset", "pollute",
+  "mixed", "safety", "zipf", "loop"
+};
 
 static void
 usage(void)

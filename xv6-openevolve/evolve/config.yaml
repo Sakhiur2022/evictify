@@ -11,7 +11,7 @@ language: "c"
 file_suffix: ".h"
 
 # Only the two EVOLVE-BLOCK regions may change; OpenEvolve reverts every edit outside them
-# (the frame holds the cost-counting macros, so the LLM cannot touch the accounting).
+# (the frame holds the cost-counting macros, so LLM cannot touch the accounting).
 diff_based_evolution: true
 enforce_evolve_blocks: true
 max_code_length: 20000
@@ -36,13 +36,12 @@ llm:
 
 evaluator:
   parallel_evaluations: 1
- 
 
 prompt:
-  num_top_programs: 3
-  num_diverse_programs: 2
-  include_artifacts: true
-  max_artifact_bytes: 8192
+  num_top_programs: 1
+  num_diverse_programs: 0
+  include_artifacts: false
+  max_artifact_bytes: 2048
   system_message: |
     You are an expert operating-systems engineer designing the BLOCK REPLACEMENT POLICY of the xv6
     buffer cache. You edit only the two EVOLVE-BLOCK regions of policy_evolve.h (a C header compiled
@@ -103,5 +102,5 @@ database:
 evaluator:
   timeout: 180
   max_retries: 1
-  parallel_evaluations: 4
+  parallel_evaluations: 1
   cascade_evaluation: false        # evaluator.py does its own staged early-exit

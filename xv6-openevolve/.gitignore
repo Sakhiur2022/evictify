@@ -14,3 +14,13 @@ kernel
 kernelmemfs
 mkfs
 .gdbinit
+
+# Local environment secrets
+.env
+.venv/
+
+# Generated AI/evolution data
+ai_api_logs/
+evolve/.cache/
+evolve/openevolve_output*/
+evolve/config.yaml.backup

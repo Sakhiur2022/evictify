@@ -1,0 +1,129 @@
+# OpenEvolve config: beat seeds/dual_expert.h (the "expert system") with Gemini, 3 islands.
+#
+#   export GEMINI_API_KEY=...            # Google AI Studio key
+#   bash evolve/run_evolution_gemini.sh 400
+#
+# EDIT THE MODEL NAMES below to models your key can use (Google renames/retires them; check AI Studio).
+# Fitness is XV6_EVO_FITNESS=pareto (set by the runner), NO cost model: combined_score = min over four MEASURED
+# axes (exact misses, exact worst cell, REAL cpu ticks, exact policy bytes) of candidate/expert, so 1.000 == the
+# expert and anything above 1.000 beats it on every axis. (XV6_EVO_FITNESS=win_all is the old modeled-cost version.)
+
+max_iterations: 400
+checkpoint_interval: 10
+log_level: "INFO"
+random_seed: 42
+language: "c"
+file_suffix: ".h"
+
+# The file is ~130 lines, so ask for whole-file rewrites: the previous Groq runs lost every iteration to
+# truncated / malformed SEARCH-REPLACE diffs. enforce_evolve_blocks still reverts any edit outside the
+# two EVOLVE blocks, and lint.py still rejects hidden state / cost-model tricks.
+diff_based_evolution: false
+enforce_evolve_blocks: true
+max_code_length: 20000
+
+early_stopping_patience: 120
+early_stopping_metric: "combined_score"
+
+llm:
+  api_base: "https://generativelanguage.googleapis.com/v1beta/openai/"
+  api_key: ${GEMINI_API_KEY}
+  models:
+    - name: "gemini-2.5-pro"       # deeper ideas (new algorithms)
+      weight: 0.35
+    - name: "gemini-2.5-flash"     # cheap, fast mutations / tuning
+      weight: 0.65
+  temperature: 0.8
+  top_p: 0.95
+  # Gemini "thinking" tokens count against max_tokens; the Groq runs died at a 3072 cap. Keep this large.
+  max_tokens: 32000
+  timeout: 400
+  retries: 8
+  retry_delay: 20                  # 429s: back off. Lower evaluator.parallel_evaluations if you still see them.
+
+prompt:
+  num_top_programs: 3
+  num_diverse_programs: 2
+  include_artifacts: true
+  max_artifact_bytes: 8192
+  system_message: |
+    You are an expert operating-systems engineer improving the BLOCK REPLACEMENT POLICY of the xv6 buffer
+    cache. You rewrite ONLY the two EVOLVE-BLOCK regions of policy_evolve.h (a C header compiled into
+    bio.c). Return the COMPLETE file in one ```c block; everything outside the EVOLVE blocks must be
+    copied unchanged. The comment at the top of the file defines the hooks and the ONLY allowed interface.
+
+    GOAL: BEAT THE EXPERT SYSTEM on every MEASURED axis. There is NO cost model: nothing is weighted by an
+    assumed price. The reference is "dual_expert" (GCLOCK with hit counters capped at 8 + an evict-newest
+    expert, switched by a regret counter fed by a direct-mapped ghost table of evicted blocks); it is the
+    starting program of island 0. Your fitness is
+        combined_score = min over these four axes of (gain vs dual_expert), all on the training suite
+          miss   exact miss count (geomean over workloads, relative to LRU)      expert / yours
+          worst  exact worst workload (min over cells of LRU_misses / misses)     yours / expert
+          cpu    REAL CPU ticks of the request loop, measured with rdtsc,         expert / yours
+                 paired and interleaved with the expert; within about +-1% it counts as a tie
+          mem    exact bytes of policy state (pol_meta + pol_global)              expert / yours
+    1.000 == the expert. You only score above 1.000 when you are at least as good on all four and better
+    on the weakest. The evaluator artifacts name your weakest axis: fix that one first. Held-out results
+    (other cache sizes 45/75/120, parameters, seeds) are compared with the expert at the end: do not overfit.
+
+    WHAT THIS MEANS FOR THE CODE
+      * Fewer misses is the main lever, but CPU is REAL now: every instruction in your hooks costs ticks on
+        every request (hits included). Loops over all NBUF buffers or all ghost entries in a hook, or long
+        victim searches, show up directly as a cpu loss. A policy that wins on misses but burns 20% more
+        cycles is a TRADE-OFF and scores below 1.000. (P_GET/P_SET are plain memory accesses; arithmetic is
+        not free either, it is just cheap.)
+      * Memory is the exact size of your two structs. The expert uses ghost[4*NBUF] 32-bit entries (3.4% of
+        the cache size). Shrinking it (uchar/ushort hashes, NBUF..2*NBUF entries) is a direct win on `mem`
+        but must not cost misses.
+      * Measurement noise is about 1%: do not chase differences below that.
+
+    WHERE THE EXPERT IS WEAK (measured)
+      * It has a cell worse than LRU in misses ("mixed s120" at 60 buffers, "pollute s120" at 30 buffers):
+        its evict-newest expert / ghost feedback misfires on scan+hot mixtures, and the regret counter
+        (range -4..4) flips slowly.
+      * Its ghost table is large. Belady's optimum has about 1.39x fewer-cost than LRU on train versus 1.155
+        for the expert: the headroom is on loops/scans larger than the cache and on skewed (zipf) reuse.
+
+    WORKLOADS (parameters vary; you cannot see them)
+      one-time sequential scans polluting the cache; a small hot set re-referenced between scans (reuse
+      distance a bit above or below the cache size); repeated working sets; cyclic loops slightly larger
+      than the cache (LRU's worst case); skewed random reuse (zipf); mixtures; cache sizes 30..120.
+
+    IDEAS WORTH TRYING (pick one clear idea per change)
+      * ARC/CAR-style adaptation (ghost hits move a target size) instead of a +-1 regret counter; hysteresis;
+        a third expert (LFU-with-aging, MRU for detected loops) as long as the switch stays O(1).
+      * Sequential-run detection (blockno == previous+1) to evict scan blocks first; loop detection from the
+        ghost hit pattern.
+      * Cheaper ghost: a small hash (uchar/ushort) of the evicted block, NBUF..2*NBUF entries.
+      * Pack per-buffer state into one unsigned char; make the common hit path 1 read + 1 write.
+      * Tune the GCLOCK cap/decrement; make evict-newest skip buffers that were re-hit.
+
+    HARD RULES (violations score 0; the evaluator prints the reason)
+      * All persistent state lives in struct pol_meta / struct pol_global, accessed ONLY with
+        P_GET/P_SET/G_GET/G_SET. No globals, no static locals, no #define/#include, no libc, no 64-bit or
+        floating types (32-bit kernel, -Wall -Werror, no unused functions or variables).
+      * pol_victim MUST return a buffer for which pol_cand_ok(i) is true (busy or dirty buffers are fatal).
+        All hooks must terminate quickly.
+      * No special-casing of NBUF values or block numbers (numeric literals that look like block ids are rejected).
+      * Keep the code short and readable.
+
+database:
+  population_size: 200
+  archive_size: 30
+  num_islands: 3
+  # island 0 starts from the program given on the command line (seeds/dual_expert.h, the expert itself)
+  island_initial_programs: [null, "seeds/gclock8.h", "seeds/clock_nr.h"]
+  migration_interval: 10           # let the expert's ideas and the GCLOCK/Clock-NR lines cross-breed early
+  migration_rate: 0.15
+  elite_selection_ratio: 0.15
+  exploration_ratio: 0.25
+  exploitation_ratio: 0.6
+  feature_dimensions: ["miss_ratio_gm_train", "cycles_per_request"]   # measured: exact misses x real cycles
+  feature_bins: 8
+
+evaluator:
+  timeout: 180
+  max_retries: 1
+  parallel_evaluations: 2          # = concurrent LLM calls (use 1-2 on the free Gemini tier). Timing sections are serialised
+                                   # by a file lock and pinned to one CPU, but keep the machine otherwise idle.
+  cascade_evaluation: false
