@@ -56,6 +56,7 @@ class LLMModelConfig:
     # API configuration
     api_base: str = None
     api_key: Optional[str] = None
+    api_type: Optional[str] = None
     name: str = None
 
     # LLM provider: "openai" (default), "claude_code" (Claude Code CLI)
@@ -100,6 +101,8 @@ class LLMModelConfig:
 
     def __post_init__(self):
         """Post-initialization to resolve ${VAR} env var references in api_key"""
+        if self.api_type is not None and self.api_type not in {"chat_completions", "responses"}:
+            raise ValueError("llm.api_type must be 'chat_completions' or 'responses'")
         self.api_key = _resolve_env_var(self.api_key)
 
 
@@ -109,6 +112,7 @@ class LLMConfig(LLMModelConfig):
 
     # API configuration
     api_base: str = "https://api.openai.com/v1"
+    api_type: Optional[str] = "chat_completions"
 
     # Generation parameters
     system_message: Optional[str] = "system_message"
@@ -194,6 +198,7 @@ class LLMConfig(LLMModelConfig):
             "provider": self.provider,
             "api_base": self.api_base,
             "api_key": self.api_key,
+            "api_type": self.api_type,
             "temperature": self.temperature,
             "top_p": self.top_p,
             "max_tokens": self.max_tokens,
@@ -254,6 +259,7 @@ class LLMConfig(LLMModelConfig):
             "provider": self.provider,
             "api_base": self.api_base,
             "api_key": self.api_key,
+            "api_type": self.api_type,
             "temperature": self.temperature,
             "top_p": self.top_p,
             "max_tokens": self.max_tokens,
@@ -320,6 +326,15 @@ class PromptConfig:
     code_length_threshold: Optional[int] = (
         None  # Deprecated: use suggest_simplification_after_chars
     )
+
+    num_previous_attempts: Optional[int] = None
+    num_inspirations: Optional[int] = None
+
+    def __post_init__(self):
+        for name in ("num_previous_attempts", "num_inspirations"):
+            count = getattr(self, name)
+            if count is not None and count < 0:
+                raise ValueError(f"prompt.{name} must be non-negative")
 
 
 @dataclass
@@ -501,7 +516,7 @@ class Config:
     def from_yaml(cls, path: Union[str, Path]) -> "Config":
         """Load configuration from a YAML file"""
         config_path = Path(path).resolve()
-        with open(config_path, "r") as f:
+        with open(config_path, "r", encoding="utf-8") as f:
             config_dict = yaml.safe_load(f)
         config = cls.from_dict(config_dict)
 
@@ -624,8 +639,15 @@ class Config:
 
 
 def load_config(config_path: Optional[Union[str, Path]] = None) -> Config:
-    """Load configuration from a YAML file or use defaults"""
-    if config_path and os.path.exists(config_path):
+    """Load configuration from a YAML file or use defaults
+
+    Raises:
+        FileNotFoundError: If config_path is given but does not exist
+    """
+    if config_path:
+        # A mistyped path must not silently run with the default configuration
+        if not os.path.exists(config_path):
+            raise FileNotFoundError(f"Configuration file '{config_path}' not found")
         config = Config.from_yaml(config_path)
     else:
         config = Config()

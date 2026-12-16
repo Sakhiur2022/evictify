@@ -4,6 +4,7 @@ Process-based parallel controller for true parallelism
 
 import asyncio
 import logging
+import math
 import multiprocessing as mp
 import pickle
 import random
@@ -19,8 +20,14 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from openevolve.config import Config
 from openevolve.database import Program, ProgramDatabase
+from openevolve.llm.ensemble import add_usage, take_usage
 from openevolve.selection import IslandSelectionContext, IslandSelector, IslandState
-from openevolve.utils.metrics_utils import safe_numeric_average
+from openevolve.utils.format_utils import format_metrics_safe
+from openevolve.utils.metrics_utils import (
+    get_fitness_score,
+    is_failed_evaluation,
+    safe_numeric_average,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +85,10 @@ class SerializableResult:
     token_usage: Optional[Dict[str, Any]] = None
     # "diff" or "full_rewrite": the mode this iteration prompted and parsed with
     evolution_mode: Optional[str] = None
+    # True when the candidate was rejected by the pre-evaluation novelty check.
+    # Counted as an expected rejection (like database.add returning None), not as
+    # an evaluation failure, so it must not flip produced_no_candidates.
+    rejected_pre_eval: bool = False
 
 
 EVOLUTION_MODE_DIFF = "diff"
@@ -108,13 +119,34 @@ def _prompt_template_key(evolution_mode: Optional[str]) -> str:
     return "full_rewrite_user" if evolution_mode == EVOLUTION_MODE_FULL_REWRITE else "diff_user"
 
 
-def _worker_init(config_dict: dict, evaluation_file: str, parent_env: dict = None) -> None:
-    """Initialize worker process with necessary components"""
+def _worker_init(
+    config_dict: dict,
+    evaluation_file: str,
+    parent_env: dict = None,
+    log_file: Optional[str] = None,
+    run_id: Optional[str] = None,
+) -> None:
+    """Initialize worker process with necessary components
+
+    ``config_dict`` may arrive cloudpickle-serialized (bytes): the spawn
+    start method pickles ``initargs`` with the standard pickle, which
+    cannot carry custom model factories (e.g. ``init_client`` lambdas)
+    that the config legitimately contains.
+    """
     import os
 
     # Set environment from parent process
     if parent_env:
         os.environ.update(parent_env)
+
+    if isinstance(config_dict, (bytes, bytearray)):
+        # Trusted channel: the blob is produced by this same package in the
+        # controller process (see start()) and travels via ProcessPoolExecutor
+        # initargs - the same trust boundary as the executor's own pickling,
+        # which already transports user-supplied config callables by design.
+        import cloudpickle
+
+        config_dict = cloudpickle.loads(config_dict)
 
     global _worker_config
     global _worker_evaluation_file
@@ -122,6 +154,8 @@ def _worker_init(config_dict: dict, evaluation_file: str, parent_env: dict = Non
     global _worker_llm_ensemble
     global _worker_prompt_sampler
     global _worker_event_loop
+    global _worker_embedding_client
+    global _worker_novelty_llm
 
     # A forked worker must not inherit a loop owned by the parent process.
     _worker_event_loop = None
@@ -172,6 +206,53 @@ def _worker_init(config_dict: dict, evaluation_file: str, parent_env: dict = Non
     _worker_evaluator = None
     _worker_llm_ensemble = None
     _worker_prompt_sampler = None
+    _worker_embedding_client = None
+    _worker_novelty_llm = None
+
+    # A spawned worker starts with a bare logging tree (a forked one
+    # inherited the controller's handlers); route worker records to the
+    # owning run's log file so evaluator diagnostics are not lost. The
+    # handlers mirror the controller's setup (issue #290 prefix included)
+    # so both processes render records the same way.
+    if log_file:
+        import logging as _logging
+
+        from openevolve.utils.logging_utils import (
+            LoggerPrefixFilter,
+            RunIsolationFilter,
+            set_current_run_id,
+        )
+
+        if run_id:
+            set_current_run_id(run_id)
+        prefix_filter = None
+        if config_dict.get("logger_prefix"):
+            prefix_filter = LoggerPrefixFilter(config_dict["logger_prefix"])
+        pkg_logger = _logging.getLogger("openevolve")
+        pkg_logger.propagate = False
+        pkg_logger.setLevel(
+            getattr(_logging, str(config_dict.get("log_level", "INFO")).upper(), _logging.INFO)
+        )
+        file_handler = _logging.FileHandler(log_file)
+        file_handler.setFormatter(
+            _logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+        )
+        if run_id:
+            file_handler.addFilter(RunIsolationFilter(run_id))
+        if prefix_filter is not None:
+            file_handler.addFilter(prefix_filter)
+        pkg_logger.addHandler(file_handler)
+        console_handler = _logging.StreamHandler()
+        console_format = "%(asctime)s - %(levelname)s - %(message)s"
+        if prefix_filter is not None:
+            # Include the (prefixed) logger name so console output is
+            # distinguishable across runs as well; default format is unchanged.
+            console_format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+            console_handler.addFilter(prefix_filter)
+        console_handler.setFormatter(_logging.Formatter(console_format))
+        if run_id:
+            console_handler.addFilter(RunIsolationFilter(run_id))
+        pkg_logger.addHandler(console_handler)
 
 
 def _lazy_init_worker_components():
@@ -207,7 +288,83 @@ def _lazy_init_worker_components():
             evaluator_prompt,
             database=None,  # No shared database in worker
             suffix=getattr(_worker_config, "file_suffix", ".py"),
+            feature_dimensions=_worker_config.database.feature_dimensions,
         )
+
+
+def _get_worker_novelty_components():
+    """Lazily build the novelty-checking components inside a worker process.
+
+    The controller normally runs the novelty check in ``database.add()`` after the
+    evaluation has completed. To screen candidates *before* evaluation (issue #439)
+    the worker needs the same embedding client and novelty LLM. The novelty LLM is
+    the generation ensemble, matching the controller which sets
+    ``config.database.novelty_llm = self.llm_ensemble``.
+    """
+    global _worker_embedding_client
+    global _worker_novelty_llm
+
+    dbc = _worker_config.database
+    if not dbc.embedding_model or dbc.similarity_threshold <= 0.0:
+        return None, None
+
+    if _worker_embedding_client is None:
+        from openevolve.embedding import EmbeddingClient
+
+        _worker_embedding_client = EmbeddingClient(dbc.embedding_model, dbc.embedding_api_base)
+
+    if _worker_novelty_llm is None:
+        from openevolve.llm.ensemble import LLMEnsemble
+
+        _worker_novelty_llm = LLMEnsemble(_worker_config.llm.models)
+
+    return _worker_embedding_client, _worker_novelty_llm
+
+
+def _precheck_novelty(
+    child_code: str,
+    child_id: str,
+    island_idx: int,
+    db_snapshot: Dict[str, Any],
+    token_usage: Optional[Dict[str, Any]],
+):
+    """Run the database's novelty rule before the expensive evaluation.
+
+    Returns ``(is_novel, embedding, checked, token_usage)``. ``checked`` is False
+    when novelty checking is disabled, in which case the caller evaluates normally.
+    """
+    embedding_client, novelty_llm = _get_worker_novelty_components()
+    if embedding_client is None:
+        return True, None, False, token_usage
+
+    from openevolve.database import Program, evaluate_novelty
+
+    island_ids = db_snapshot["islands"][island_idx]
+    known = db_snapshot["programs"]
+    programs = {pid: Program(**known[pid]) for pid in island_ids if pid in known}
+    candidate = Program(id=child_id, code=child_code, language=_worker_config.language)
+
+    try:
+        is_novel, embd = evaluate_novelty(
+            candidate,
+            programs,
+            island_ids,
+            embedding_client,
+            _worker_config.database.similarity_threshold,
+            novelty_llm,
+        )
+    except Exception as e:
+        # Never let a novelty/embedding outage block evaluation; database.add() will
+        # still run the check (and can fail the candidate there) after evaluation.
+        logger.warning(f"Pre-evaluation novelty check failed, deferring to add(): {e}")
+        return True, None, False, token_usage
+
+    if novelty_llm is not None:
+        from openevolve.llm.ensemble import add_usage, take_usage
+
+        token_usage = add_usage(token_usage, take_usage(novelty_llm))
+
+    return is_novel, embd, True, token_usage
 
 
 def _run_iteration_worker(
@@ -254,9 +411,23 @@ def _run_iteration(
             programs[pid] for pid in db_snapshot["islands"][parent_island] if pid in programs
         ]
 
-        # Sort by metrics for top programs
+        # Sort island programs by fitness score to determine top performers for prompt context.
+        # Use get_fitness_score() rather than raw combined_score or safe_numeric_average():
+        # 1. NaN combined_scores map to -inf so invalid programs rank at the bottom (preventing
+        #    Timsort comparison failures and incorrect promotion to LLM prompt context).
+        # 2. When combined_score is absent, feature_dimensions (e.g., complexity or diversity)
+        #    are excluded so high-complexity solutions do not crowd out genuinely high-performing solutions.
+        # 3. Boolean flags (which subclass int in Python) are excluded from scoring.
+        feature_dims = db_snapshot.get("feature_dimensions", [])
+
+        def _worker_rank_key(prog: Program) -> Tuple[int, float]:
+            score = get_fitness_score(prog.metrics, feature_dims)
+            if not prog.metrics or is_failed_evaluation(prog.metrics) or not math.isfinite(score):
+                return (0, score)
+            return (1, score)
+
         island_programs.sort(
-            key=lambda p: p.metrics.get("combined_score", safe_numeric_average(p.metrics)),
+            key=_worker_rank_key,
             reverse=True,
         )
 
@@ -265,8 +436,10 @@ def _run_iteration(
         programs_for_prompt = island_programs[
             : _worker_config.prompt.num_top_programs + _worker_config.prompt.num_diverse_programs
         ]
-        # Best programs only (for previous attempts section, focused on top performers)
-        best_programs_only = island_programs[: _worker_config.prompt.num_top_programs]
+        previous_count = _worker_config.prompt.num_previous_attempts
+        if previous_count is None:
+            previous_count = _worker_config.prompt.num_top_programs
+        previous_programs = island_programs[:previous_count]
 
         # Build prompt
         if _worker_config.prompt.programs_as_changes_description:
@@ -282,7 +455,8 @@ def _run_iteration(
             current_program=parent.code,
             parent_program=parent.code,
             program_metrics=parent.metrics,
-            previous_programs=[p.to_dict() for p in best_programs_only],
+            lineage_parent_metrics=parent.metadata.get("parent_metrics"),
+            previous_programs=[p.to_dict() for p in previous_programs],
             top_programs=[p.to_dict() for p in programs_for_prompt],
             inspirations=[p.to_dict() for p in inspirations],
             language=_worker_config.language,
@@ -300,6 +474,8 @@ def _run_iteration(
 
         def _reject(error: str) -> SerializableResult:
             """A failed iteration that still carries what the LLM was asked and answered"""
+            if token_usage and token_usage.get("finish_reason") == "length":
+                error += " (response was cut off at llm.max_tokens)"
             return SerializableResult(
                 error=error,
                 iteration=iteration,
@@ -434,12 +610,44 @@ def _run_iteration(
         import uuid
 
         child_id = str(uuid.uuid4())
+
+        # Novelty pre-check (issue #439): reject clearly non-novel candidates before
+        # paying for their evaluation. database.add() runs the same rule afterwards,
+        # but by then the expensive evaluation has already happened. Compare against
+        # the island the child will be admitted to (the explicit target island), not
+        # the parent's island, to match add(target_island=...).
+        precheck_island = db_snapshot.get("sampling_island")
+        if precheck_island is None:
+            precheck_island = parent_island
+        is_novel, novelty_embedding, novelty_checked, token_usage = _precheck_novelty(
+            child_code, child_id, precheck_island, db_snapshot, token_usage
+        )
+        if not is_novel:
+            rejected = _reject(error="Candidate rejected by pre-evaluation novelty check")
+            rejected.rejected_pre_eval = True
+            return rejected
+
         child_metrics = _run_worker_async(_worker_evaluator.evaluate_program(child_code, child_id))
+        # The evaluator's own LLM calls (use_llm_feedback) are part of this iteration's usage
+        evaluator_llm = getattr(_worker_evaluator, "llm_ensemble", None)
+        token_usage = add_usage(token_usage, take_usage(evaluator_llm))
 
         # Get artifacts
         artifacts = _worker_evaluator.get_pending_artifacts(child_id)
 
         # Create child program
+        child_metadata = {
+            "changes": changes_summary,
+            "parent_metrics": parent.metrics,
+            "island": parent_island,
+            "token_usage": token_usage,
+            "evolution_mode": evolution_mode,
+            "llm_model": getattr(_worker_llm_ensemble, "last_model", None),
+        }
+        if novelty_checked:
+            # Signals database.add() that the novelty rule already ran pre-evaluation.
+            child_metadata["_novelty_prechecked"] = True
+
         child_program = Program(
             id=child_id,
             code=child_code,
@@ -449,14 +657,8 @@ def _run_iteration(
             generation=parent.generation + 1,
             metrics=child_metrics,
             iteration_found=iteration,
-            metadata={
-                "changes": changes_summary,
-                "parent_metrics": parent.metrics,
-                "island": parent_island,
-                "token_usage": token_usage,
-                "evolution_mode": evolution_mode,
-                "llm_model": getattr(_worker_llm_ensemble, "last_model", None),
-            },
+            metadata=child_metadata,
+            embedding=novelty_embedding,
         )
 
         iteration_time = time.time() - iteration_start
@@ -536,6 +738,46 @@ def _terminate_process_pool(executor: ProcessPoolExecutor) -> None:
         )
 
 
+def _is_failed_program_metrics(metrics: Dict[str, Any]) -> bool:
+    """Return True when child program metrics represent a failed or timed-out evaluation."""
+    if metrics.get("error") is not None or bool(metrics.get("timeout")):
+        return True
+    return is_failed_evaluation(metrics)
+
+
+def _executor_kwargs(num_workers: int, max_tasks_per_child: Optional[int]) -> Dict[str, Any]:
+    """Build the ProcessPoolExecutor kwargs for the evaluation pool.
+
+    On Linux the pool uses the spawn start method. CPython's default there
+    is fork for 3.10 through 3.13 (3.14 changed the default to forkserver),
+    and fork makes each worker inherit the controller's already-imported
+    native thread pools; an evaluator that touches one (polars, some
+    BLAS/threading configurations, tokenizers, ...) blocks forever inside
+    its first call. The evaluation timeout cannot stop the running call
+    (issue #610): the candidate is marked timed out while the blocked call
+    survives in the worker. spawn gives every worker a clean interpreter,
+    matching what macOS and Windows already use. When
+    ``max_tasks_per_child`` is set on Python >= 3.11 it is passed through
+    (CPython then also uses spawn unless a context is supplied).
+    """
+    import sys
+
+    kwargs: Dict[str, Any] = {
+        "max_workers": num_workers,
+    }
+    if sys.version_info >= (3, 11):
+        kwargs["max_tasks_per_child"] = max_tasks_per_child
+    elif max_tasks_per_child is not None:
+        logger.warning(
+            "max_tasks_per_child is only supported in Python 3.11+. "
+            "Ignoring max_tasks_per_child and using spawn start method."
+        )
+        kwargs["mp_context"] = mp.get_context("spawn")
+    if sys.platform.startswith("linux"):
+        kwargs["mp_context"] = mp.get_context("spawn")
+    return kwargs
+
+
 class ProcessParallelController:
     """Controller for process-based parallel evolution"""
 
@@ -547,6 +789,8 @@ class ProcessParallelController:
         evolution_tracer=None,
         file_suffix: str = ".py",
         island_selector: Optional[IslandSelector] = None,
+        log_file: Optional[str] = None,
+        run_id: Optional[str] = None,
     ):
         self.config = config
         self.evaluation_file = evaluation_file
@@ -554,6 +798,8 @@ class ProcessParallelController:
         self.evolution_tracer = evolution_tracer
         self.file_suffix = file_suffix
         self.island_selector = island_selector
+        self.log_file = log_file
+        self.run_id = run_id
 
         self.executor: Optional[ProcessPoolExecutor] = None
         self.shutdown_event = mp.Event()
@@ -562,6 +808,8 @@ class ProcessParallelController:
         # Per-run outcome counters, reset by run_evolution (issue #288)
         self.completed_iterations = 0
         self.successful_iterations = 0
+        self.length_rejected_iterations = 0
+        self.pre_eval_rejected_iterations = 0
         self.last_iteration_error: Optional[str] = None
         # True when the last run completed iterations but every one of them failed
         # before producing a candidate program
@@ -577,36 +825,42 @@ class ProcessParallelController:
         """Serialize config object to a dictionary that can be pickled"""
         # Manual serialization to handle nested objects properly
 
-        # The asdict() call itself triggers the deepcopy which tries to serialize novelty_llm. Remove it first.
+        # The asdict() call itself triggers deepcopy, which cannot serialize a live novelty_llm
+        # client. Clear it temporarily during serialization without mutating caller state.
+        saved_novelty_llm = config.database.novelty_llm
         config.database.novelty_llm = None
+        try:
+            # Forward every remaining top-level field automatically. Listing them by hand
+            # let new fields fall back to their defaults in workers (issue #516)
+            nested_sections = {"llm", "prompt", "database", "evaluator", "evolution_trace"}
+            top_level = {
+                f.name: getattr(config, f.name)
+                for f in fields(Config)
+                if f.name not in nested_sections
+            }
 
-        # Forward every remaining top-level field automatically. Listing them by hand
-        # let new fields fall back to their defaults in workers (issue #516)
-        nested_sections = {"llm", "prompt", "database", "evaluator", "evolution_trace"}
-        top_level = {
-            f.name: getattr(config, f.name) for f in fields(Config) if f.name not in nested_sections
-        }
-
-        return {
-            "llm": {
-                "models": [asdict(m) for m in config.llm.models],
-                "evaluator_models": [asdict(m) for m in config.llm.evaluator_models],
-                "api_base": config.llm.api_base,
-                "api_key": config.llm.api_key,
-                "temperature": config.llm.temperature,
-                "top_p": config.llm.top_p,
-                "max_tokens": config.llm.max_tokens,
-                "timeout": config.llm.timeout,
-                "retries": config.llm.retries,
-                "retry_delay": config.llm.retry_delay,
-            },
-            "prompt": asdict(config.prompt),
-            "database": asdict(config.database),
-            "evaluator": asdict(config.evaluator),
-            "evolution_trace": asdict(config.evolution_trace),
-            **top_level,
-            "file_suffix": self.file_suffix,
-        }
+            return {
+                "llm": {
+                    "models": [asdict(m) for m in config.llm.models],
+                    "evaluator_models": [asdict(m) for m in config.llm.evaluator_models],
+                    "api_base": config.llm.api_base,
+                    "api_key": config.llm.api_key,
+                    "temperature": config.llm.temperature,
+                    "top_p": config.llm.top_p,
+                    "max_tokens": config.llm.max_tokens,
+                    "timeout": config.llm.timeout,
+                    "retries": config.llm.retries,
+                    "retry_delay": config.llm.retry_delay,
+                },
+                "prompt": asdict(config.prompt),
+                "database": asdict(config.database),
+                "evaluator": asdict(config.evaluator),
+                "evolution_trace": asdict(config.evolution_trace),
+                **top_level,
+                "file_suffix": self.file_suffix,
+            }
+        finally:
+            config.database.novelty_llm = saved_novelty_llm
 
     def start(self) -> None:
         """Start the process pool"""
@@ -616,28 +870,29 @@ class ProcessParallelController:
 
         # Pass current environment to worker processes
         import os
-        import sys
 
         current_env = dict(os.environ)
 
-        executor_kwargs = {
-            "max_workers": self.num_workers,
-            "initializer": _worker_init,
-            "initargs": (config_dict, self.evaluation_file, current_env),
-        }
-        if sys.version_info >= (3, 11):
-            logger.info(f"Set max {self.config.max_tasks_per_child} tasks per child")
-            executor_kwargs["max_tasks_per_child"] = self.config.max_tasks_per_child
-        elif self.config.max_tasks_per_child is not None:
-            logger.warn(
-                "max_tasks_per_child is only supported in Python 3.11+. "
-                "Ignoring max_tasks_per_child and using spawn start method."
-            )
-            executor_kwargs["mp_context"] = mp.get_context("spawn")
+        # cloudpickle the config: the spawn start method pickles initargs
+        # with the standard pickle, which cannot carry custom model
+        # factories (e.g. init_client lambdas) that the config may contain.
+        import cloudpickle
+
+        config_blob = cloudpickle.dumps(config_dict)
+
+        executor_kwargs = _executor_kwargs(self.num_workers, self.config.max_tasks_per_child)
+        executor_kwargs["initializer"] = _worker_init
+        executor_kwargs["initargs"] = (
+            config_blob,
+            self.evaluation_file,
+            current_env,
+            self.log_file,
+            self.run_id,
+        )
 
         # Create process pool with initializer
         self.executor = ProcessPoolExecutor(**executor_kwargs)
-        logger.info(f"Started process pool with {self.num_workers} processes")
+        logger.info(f"Started process pool with {self.num_workers} workers")
 
     def stop(self) -> None:
         """Stop the process pool"""
@@ -783,6 +1038,9 @@ class ProcessParallelController:
         # Iterations whose worker produced a candidate program. A run where this
         # stays at zero (e.g. the LLM endpoint is down) made no progress at all.
         successful_iterations = 0
+        length_rejected_iterations = 0
+        pre_eval_rejected_iterations = 0
+        self.length_rejected_iterations = 0
         self.last_iteration_error = None
         total_prompt_tokens = 0
         total_completion_tokens = 0
@@ -794,9 +1052,9 @@ class ProcessParallelController:
         if early_stopping_enabled:
             best_score = float("-inf")
             iterations_without_improvement = 0
-            if self.config.early_stopping_patience < 0:
+            if self.config.early_stopping_patience <= 0:
                 logger.info(
-                    f"Early stopping patience is set to a negative value, running event-based early-stopping, "
+                    f"Early stopping patience is set to a non-positive value, running event-based early-stopping, "
                     f"Early stop when metric '{self.config.early_stopping_metric}' reaches {self.config.convergence_threshold}"
                 )
             else:
@@ -834,18 +1092,21 @@ class ProcessParallelController:
                 result = future.result(timeout=timeout_seconds)
 
                 token_str = ""
-                if result.token_usage:
+                if isinstance(result.token_usage, dict):
                     pt = result.token_usage.get("prompt_tokens", 0)
                     ct = result.token_usage.get("completion_tokens", 0)
                     tt = result.token_usage.get("total_tokens", 0)
                     total_prompt_tokens += pt
                     total_completion_tokens += ct
                     total_tokens += tt
-                    total_llm_calls += 1
+                    total_llm_calls += result.token_usage.get("calls", 1)
                     token_str = f" | tokens: {tt} (prompt: {pt}, completion: {ct})"
 
-                if result.error:
+                pre_rejected = getattr(result, "rejected_pre_eval", False)
+                if result.error and not pre_rejected:
                     self.last_iteration_error = result.error
+                    if result.error.startswith("Generated code exceeds maximum length"):
+                        length_rejected_iterations += 1
                     mode_str = f" [{result.evolution_mode}]" if result.evolution_mode else ""
                     logger.warning(
                         f"Iteration {completed_iteration} error{mode_str}: "
@@ -862,6 +1123,15 @@ class ProcessParallelController:
                             token_usage=result.token_usage,
                             island_id=result.target_island,
                         )
+                elif pre_rejected:
+                    # Expected outcome of the pre-evaluation novelty check: the
+                    # candidate was generated but not novel enough to evaluate.
+                    pre_eval_rejected_iterations += 1
+                    mode_str = f" [{result.evolution_mode}]" if result.evolution_mode else ""
+                    logger.info(
+                        f"Iteration {completed_iteration}: rejected before evaluation "
+                        f"(novelty){mode_str}{token_str}"
+                    )
                 elif result.child_program_dict:
                     successful_iterations += 1
 
@@ -876,6 +1146,13 @@ class ProcessParallelController:
                         iteration=completed_iteration,
                         target_island=result.target_island,
                     )
+                    # The novelty judge calls its LLM inside add(), in this process
+                    novelty_usage = take_usage(getattr(self.database, "novelty_llm", None))
+                    if novelty_usage:
+                        total_prompt_tokens += novelty_usage["prompt_tokens"]
+                        total_completion_tokens += novelty_usage["completion_tokens"]
+                        total_tokens += novelty_usage["total_tokens"]
+                        total_llm_calls += novelty_usage["calls"]
                     if admitted_id is None:
                         raise _CandidateRejected(child_program.id)
 
@@ -953,13 +1230,7 @@ class ProcessParallelController:
                     )
 
                     if child_program.metrics:
-                        metrics_str = ", ".join(
-                            [
-                                f"{k}={v:.4f}" if isinstance(v, (int, float)) else f"{k}={v}"
-                                for k, v in child_program.metrics.items()
-                            ]
-                        )
-                        logger.info(f"Metrics: {metrics_str}")
+                        logger.info(f"Metrics: {format_metrics_safe(child_program.metrics)}")
 
                         # Check if this is the first program without combined_score
                         if not hasattr(self, "_warned_about_combined_score"):
@@ -990,11 +1261,21 @@ class ProcessParallelController:
                         completed_iteration, checkpoint_callback, is_new_best=is_new_best
                     )
 
-                    # Check target score
-                    if target_score is not None and child_program.metrics:
+                    # Check target score: verify combined_score is genuine numeric data
+                    # (avoid treating boolean flags like True as 1.0, NaN, or failed/timed-out
+                    # evaluations as meeting targets).
+                    if (
+                        target_score is not None
+                        and child_program.metrics
+                        and not _is_failed_program_metrics(child_program.metrics)
+                    ):
+                        target_metric_val = child_program.metrics.get("combined_score")
                         if (
-                            "combined_score" in child_program.metrics
-                            and child_program.metrics["combined_score"] >= target_score
+                            target_metric_val is not None
+                            and isinstance(target_metric_val, (int, float))
+                            and not isinstance(target_metric_val, bool)
+                            and math.isfinite(float(target_metric_val))
+                            and float(target_metric_val) >= target_score
                         ):
                             logger.info(
                                 f"Target score {target_score} reached at iteration {completed_iteration}"
@@ -1003,9 +1284,7 @@ class ProcessParallelController:
 
                     # Check early stopping
                     if early_stopping_enabled and child_program.metrics:
-                        if child_program.metrics.get(
-                            "error"
-                        ) is not None or child_program.metrics.get("timeout"):
+                        if _is_failed_program_metrics(child_program.metrics):
                             # Failed or timed-out evaluations carry no score. Letting them
                             # into the counter below would poison the best-score baseline
                             # with 0.0 on the first failure and then count every subsequent
@@ -1027,17 +1306,32 @@ class ProcessParallelController:
                                     self.config.early_stopping_metric
                                 ]
                             elif self.config.early_stopping_metric == "combined_score":
-                                # Default metric not found, use safe average (standard pattern)
-                                current_score = safe_numeric_average(child_program.metrics)
-                            else:
-                                # User specified a custom metric that doesn't exist
-                                logger.warning(
-                                    f"Early stopping metric '{self.config.early_stopping_metric}' not found, using safe numeric average"
+                                # Default metric not found: calculate fitness score excluding
+                                # MAP-Elites feature dimensions (complexity, diversity) so they
+                                # do not skew convergence detection.
+                                current_score = get_fitness_score(
+                                    child_program.metrics,
+                                    self.config.database.feature_dimensions,
                                 )
-                                current_score = safe_numeric_average(child_program.metrics)
+                            else:
+                                # User specified a custom metric that doesn't exist; exclude
+                                # MAP-Elites feature dimensions just like the default fallback.
+                                logger.warning(
+                                    f"Early stopping metric '{self.config.early_stopping_metric}' not found, using fitness score"
+                                )
+                                current_score = get_fitness_score(
+                                    child_program.metrics,
+                                    self.config.database.feature_dimensions,
+                                )
 
-                            if current_score is not None and isinstance(
-                                current_score, (int, float)
+                            # Verify score is numeric: exclude boolean flags and non-finite
+                            # values from improvement calculations to prevent corrupted
+                            # convergence tracking.
+                            if (
+                                current_score is not None
+                                and isinstance(current_score, (int, float))
+                                and not isinstance(current_score, bool)
+                                and math.isfinite(current_score)
                             ):
                                 # Check for improvement
                                 if self.config.early_stopping_patience > 0:
@@ -1164,13 +1458,26 @@ class ProcessParallelController:
 
         self.completed_iterations = completed_iterations
         self.successful_iterations = successful_iterations
+        self.length_rejected_iterations = length_rejected_iterations
+        self.pre_eval_rejected_iterations = pre_eval_rejected_iterations
         # An interrupted run is not a failed one. Evaluated here, before stop()
         # sets the shutdown event as part of normal cleanup.
         self.produced_no_candidates = (
             completed_iterations > 0
             and successful_iterations == 0
+            and pre_eval_rejected_iterations == 0
             and not self.shutdown_event.is_set()
         )
+        if length_rejected_iterations > 0 and (
+            self.produced_no_candidates
+            or length_rejected_iterations * 2 >= max(completed_iterations, 1)
+        ):
+            logger.warning(
+                f"{length_rejected_iterations}/{completed_iterations} iterations were rejected "
+                f"pre-evaluation because generated code exceeded max_code_length="
+                f"{self.config.max_code_length}. Increase `max_code_length` in config if evolving "
+                "larger programs."
+            )
         if self.produced_no_candidates:
             logger.error(
                 f"❌ None of the {completed_iterations} iterations produced a candidate program. "
@@ -1182,6 +1489,13 @@ class ProcessParallelController:
                 f"📊 Total LLM Token Usage ({total_llm_calls} calls): "
                 f"total_tokens={total_tokens} "
                 f"(prompt_tokens={total_prompt_tokens}, completion_tokens={total_completion_tokens})"
+            )
+
+        if pre_eval_rejected_iterations > 0:
+            logger.info(
+                f"🛡️ {pre_eval_rejected_iterations}/{completed_iterations} iterations were "
+                "rejected by the pre-evaluation novelty check; those candidates were "
+                "not evaluated (compute saved)."
             )
 
         return self.database.get_best_program()
@@ -1196,12 +1510,12 @@ class ProcessParallelController:
 
             # Use thread-safe sampling that doesn't modify shared state
             # This fixes the race condition from GitHub issue #246
-            # Inspirations are the diverse/creative examples; size them by
-            # num_diverse_programs (not num_top_programs) so the config parameter
-            # actually controls the inspiration count (GitHub issue #452).
+            inspiration_count = self.config.prompt.num_inspirations
+            if inspiration_count is None:
+                inspiration_count = self.config.prompt.num_diverse_programs
             parent, inspirations = self.database.sample_from_island(
                 island_id=target_island,
-                num_inspirations=self.config.prompt.num_diverse_programs,
+                num_inspirations=inspiration_count,
             )
 
             # Create database snapshot
@@ -1220,5 +1534,7 @@ class ProcessParallelController:
             return future
 
         except Exception as e:
+            if getattr(e, "_openevolve_strategy_error", False):
+                raise
             logger.error(f"Error submitting iteration {iteration}: {e}")
             return None

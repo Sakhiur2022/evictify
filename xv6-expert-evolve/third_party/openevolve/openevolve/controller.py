@@ -23,7 +23,11 @@ from openevolve.prompt.sampler import PromptSampler
 from openevolve.selection import IslandSelector
 from openevolve.utils.code_utils import extract_code_language
 from openevolve.utils.format_utils import format_improvement_safe, format_metrics_safe
-from openevolve.utils.logging_utils import LoggerPrefixFilter
+from openevolve.utils.logging_utils import (
+    LoggerPrefixFilter,
+    RunIsolationFilter,
+    current_run_id,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -69,8 +73,17 @@ class OpenEvolve:
         )
         os.makedirs(self.output_dir, exist_ok=True)
 
-        # Set up logging
-        self._setup_logging()
+        # Generate unique run ID to isolate log handlers for concurrent or sequential runs (#295)
+        self.run_id = uuid.uuid4().hex[:8]
+        self._log_handlers: List[logging.Handler] = []
+        self._log_file: Optional[str] = None
+
+        # Set up logging within this run's context so startup logs are captured by this run
+        token = current_run_id.set(self.run_id)
+        try:
+            self._setup_logging()
+        finally:
+            current_run_id.reset(token)
 
         # Manual mode queue lives in <openevolve_output>/manual_tasks_queue
         self._setup_manual_mode_queue()
@@ -109,6 +122,12 @@ class OpenEvolve:
         # Load initial program
         self.initial_program_path = initial_program_path
         self.initial_program_code = self._load_initial_program()
+        if len(self.initial_program_code) > self.config.max_code_length:
+            logger.warning(
+                f"Initial program length ({len(self.initial_program_code)} chars) exceeds "
+                f"config.max_code_length ({self.config.max_code_length}); "
+                "children longer than max_code_length will be rejected pre-evaluation."
+            )
         if not self.config.language:
             self.config.language = extract_code_language(self.initial_program_code)
 
@@ -138,8 +157,15 @@ class OpenEvolve:
                     f"Initial program for island {island_idx} '{seed_path}' has a different "
                     f"extension than '{initial_program_path}'"
                 )
-            with open(seed_path, "r") as f:
-                self.island_initial_program_codes[island_idx] = f.read()
+            with open(seed_path, "r", encoding="utf-8") as f:
+                seed_code = f.read()
+            if len(seed_code) > self.config.max_code_length:
+                logger.warning(
+                    f"Island {island_idx} initial program length ({len(seed_code)} chars) "
+                    f"exceeds config.max_code_length ({self.config.max_code_length}); "
+                    "children longer than max_code_length will be rejected pre-evaluation."
+                )
+            self.island_initial_program_codes[island_idx] = seed_code
 
         # Set the file_suffix in config (can be overridden in YAML)
         if not hasattr(self.config, "file_suffix") or self.config.file_suffix == ".py":
@@ -201,13 +227,25 @@ class OpenEvolve:
         self.parallel_controller = None
 
     def _setup_logging(self) -> None:
-        """Set up logging"""
+        """Set up per-run logging attached to the 'openevolve' package logger.
+
+        Attaching handlers to the 'openevolve' package logger with propagate=False
+        rather than the global root logger prevents polluting the host application's
+        logging namespace. A RunIsolationFilter ensures that each handler only
+        processes log records generated within this instance's execution context,
+        preventing duplicate console output and cross-written log files when multiple
+        OpenEvolve instances run in parallel (GitHub issue #295).
+        """
         log_dir = self.config.log_dir or os.path.join(self.output_dir, "logs")
         os.makedirs(log_dir, exist_ok=True)
 
-        # Set up root logger
-        root_logger = logging.getLogger()
-        root_logger.setLevel(getattr(logging, self.config.log_level))
+        # Target the 'openevolve' package logger rather than the root logger (#295)
+        pkg_logger = logging.getLogger("openevolve")
+        pkg_logger.setLevel(getattr(logging, self.config.log_level))
+        pkg_logger.propagate = False
+
+        # Per-run isolation filter matching this controller instance's run_id
+        run_filter = RunIsolationFilter(self.run_id)
 
         # Optional prefix for all logger names (issue #290): rewriting
         # record.name at the handler level means every downstream module
@@ -218,13 +256,16 @@ class OpenEvolve:
 
         # Add file handler
         log_file = os.path.join(log_dir, f"openevolve_{time.strftime('%Y%m%d_%H%M%S')}.log")
+        self._log_file = log_file
         file_handler = logging.FileHandler(log_file)
         file_handler.setFormatter(
             logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
         )
+        file_handler.addFilter(run_filter)
         if prefix_filter is not None:
             file_handler.addFilter(prefix_filter)
-        root_logger.addHandler(file_handler)
+        pkg_logger.addHandler(file_handler)
+        self._log_handlers.append(file_handler)
 
         # Add console handler
         console_handler = logging.StreamHandler()
@@ -235,9 +276,42 @@ class OpenEvolve:
             console_format = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
             console_handler.addFilter(prefix_filter)
         console_handler.setFormatter(logging.Formatter(console_format))
-        root_logger.addHandler(console_handler)
+        console_handler.addFilter(run_filter)
+        pkg_logger.addHandler(console_handler)
+        self._log_handlers.append(console_handler)
 
         logger.info(f"Logging to {log_file}")
+
+    def _cleanup_logging(self) -> None:
+        """Remove and close all logging handlers registered for this instance.
+
+        Detaches handlers from the 'openevolve' package logger and closes their
+        underlying file streams, releasing resources and avoiding file locking contention (#295).
+        """
+        pkg_logger = logging.getLogger("openevolve")
+        for handler in list(getattr(self, "_log_handlers", [])):
+            try:
+                pkg_logger.removeHandler(handler)
+                handler.close()
+            except Exception:
+                pass
+        self._log_handlers = []
+
+    def close(self) -> None:
+        """Release resources including evolution tracer and logging handlers."""
+        if hasattr(self, "evolution_tracer") and self.evolution_tracer:
+            try:
+                self.evolution_tracer.close()
+            except Exception:
+                pass
+        self._cleanup_logging()
+
+    def __del__(self) -> None:
+        """Ensure logging handlers are closed if instance is garbage collected."""
+        try:
+            self._cleanup_logging()
+        except Exception:
+            pass
 
     def _setup_manual_mode_queue(self) -> None:
         """
@@ -270,7 +344,7 @@ class OpenEvolve:
 
     def _load_initial_program(self) -> str:
         """Load the initial program from file"""
-        with open(self.initial_program_path, "r") as f:
+        with open(self.initial_program_path, "r", encoding="utf-8") as f:
             return f.read()
 
     async def _add_initial_program(
@@ -323,12 +397,38 @@ class OpenEvolve:
             Best program found
 
         Raises:
+            FileNotFoundError: If checkpoint_path is given but does not exist
             EvolutionFailedError: If iterations ran but none produced a candidate program
         """
+        # Ensure run_id exists even if instance was created without __init__ (e.g. in tests)
+        if not hasattr(self, "run_id") or not self.run_id:
+            self.run_id = uuid.uuid4().hex[:8]
+        if not hasattr(self, "_log_handlers"):
+            self._log_handlers = []
+
+        # If handlers were cleaned up or never initialized, set up logging for this run
+        if not self._log_handlers:
+            self._setup_logging()
+
+        # Activate this instance's run ID in context so downstream logs are routed to our handlers
+        token = current_run_id.set(self.run_id)
+        try:
+            return await self._run_evolution(iterations, target_score, checkpoint_path)
+        finally:
+            current_run_id.reset(token)
+            self._cleanup_logging()
+
+    async def _run_evolution(
+        self,
+        iterations: Optional[int] = None,
+        target_score: Optional[float] = None,
+        checkpoint_path: Optional[str] = None,
+    ) -> Optional[Program]:
+        """Internal evolution loop execution under active run context."""
         max_iterations = self.config.max_iterations if iterations is None else iterations
         # Determine starting iteration
         start_iteration = 0
-        if checkpoint_path and os.path.exists(checkpoint_path):
+        if checkpoint_path:
             self._load_checkpoint(checkpoint_path)
             start_iteration = self.database.last_iteration + 1
             logger.info(f"Resuming from checkpoint at iteration {start_iteration}")
@@ -386,6 +486,8 @@ class OpenEvolve:
                 self.evolution_tracer,
                 file_suffix=self.config.file_suffix,
                 island_selector=self.island_selector,
+                log_file=getattr(self, "_log_file", None),
+                run_id=self.run_id,
             )
 
             # Set up signal handlers for graceful shutdown
@@ -527,7 +629,7 @@ class OpenEvolve:
         if best_program:
             # Save the best program at this checkpoint
             best_program_path = os.path.join(checkpoint_path, f"best_program{self.file_extension}")
-            with open(best_program_path, "w") as f:
+            with open(best_program_path, "w", encoding="utf-8") as f:
                 f.write(best_program.code)
 
             # Save metrics
@@ -541,7 +643,9 @@ class OpenEvolve:
                         "generation": best_program.generation,
                         "iteration": best_program.iteration_found,
                         "current_iteration": iteration,
-                        "metrics": best_program.metrics,
+                        # Program.to_dict() normalizes numpy metric values, so this
+                        # stays JSON-serializable for Programs added outside the evaluator.
+                        "metrics": best_program.to_dict()["metrics"],
                         "language": best_program.language,
                         "timestamp": best_program.timestamp,
                         "saved_at": time.time(),
@@ -619,7 +723,7 @@ class OpenEvolve:
         filename = f"best_program{self.file_extension}"
         code_path = os.path.join(best_dir, filename)
 
-        with open(code_path, "w") as f:
+        with open(code_path, "w", encoding="utf-8") as f:
             f.write(program.code)
 
         # Save complete program info including metrics
@@ -634,7 +738,9 @@ class OpenEvolve:
                     "iteration": program.iteration_found,
                     "timestamp": program.timestamp,
                     "parent_id": program.parent_id,
-                    "metrics": program.metrics,
+                    # Program.to_dict() normalizes numpy metric values, so this stays
+                    # JSON-serializable for Programs added outside the evaluator.
+                    "metrics": program.to_dict()["metrics"],
                     "language": program.language,
                     "saved_at": time.time(),
                 },
