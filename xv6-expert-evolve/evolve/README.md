@@ -126,8 +126,8 @@ bash evolve/run_evolution_gemini.sh 400           # the real run
 What the launcher/preflight does for you
 * `oe_check.py`: OpenEvolve importable + version, python deps, project files + gcc, **every config key checked against that OpenEvolve's own `Config`
   class** (unknown keys are dropped from the resolved copy with a warning, so older/newer OpenEvolve versions keep working), API key present,
-  endpoint reachable, **model names verified against what your key can see** (unavailable ones are replaced by the newest matching
-  `gemini-*-pro` / `gemini-*-flash`, announced loudly; `XV6_EVO_AUTO_MODELS=0` makes that an error instead). An unreachable endpoint fails in seconds, not after minutes of retries.
+  endpoint reachable, **model names verified against what your key can see** (unusable ones (listed but retired, e.g. `gemini-2.5-*` answers 404 "no longer available to new users", or no quota, HTTP 429) are replaced by the next-best
+  model that actually answers: newest `gemini-*-pro`, then newest `gemini-*-flash`; if both slots end up on the same model they are merged into one entry. Announced loudly; `XV6_EVO_AUTO_MODELS=0` makes that an error instead). An unreachable endpoint fails in seconds, not after minutes of retries.
 * A copy of OpenEvolve without `openevolve/__init__.py` (imports as an empty namespace package and dies with
   `cannot import name 'EvolutionFailedError' ... (unknown location)`) is repaired **in memory**.
 * Writes `<output>/config.resolved.yaml` (absolute island-seed paths; no secrets, the key stays `${OPENAI_API_KEY}`) and runs

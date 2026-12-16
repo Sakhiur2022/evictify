@@ -8,7 +8,7 @@ Checks (nothing is modified, nothing in third_party is written):
   5 API key present; Gemini endpoint reachable; every configured model answers a 1-token chat request (otherwise the next-best
     model that does is used, or the exact server error is shown)
 """
-import json, os, re, shutil, sys, urllib.error, urllib.request
+import json, os, re, shutil, sys, time, urllib.error, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import oe_env
 
@@ -64,25 +64,36 @@ def chat_ping(api_base, key, model, timeout=90):
     body = json.dumps({"model": model, "messages": [{"role": "user", "content": "reply with: ok"}], "max_tokens": 256}).encode()
     req = urllib.request.Request(api_base.rstrip("/") + "/chat/completions", data=body,
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            d = json.load(r)
-        return True, (d["choices"][0]["message"].get("content") or "")[:30]
-    except urllib.error.HTTPError as e:
-        return False, f"HTTP {e.code}: " + re.sub(r"\s+", " ", e.read()[:400].decode("utf8", "replace"))
-    except Exception as e:
-        return False, f"{type(e).__name__}: {e}"
+    for attempt in (0, 1):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                d = json.load(r)
+            return True, (d["choices"][0]["message"].get("content") or "")[:30]
+        except urllib.error.HTTPError as e:
+            txt = re.sub(r"\s+", " ", e.read()[:400].decode("utf8", "replace"))
+            if e.code == 429 and attempt == 0:
+                time.sleep(8)                                # maybe just a per-minute burst: try once more
+                continue
+            hint = ""
+            if e.code == 429:
+                hint = "   [quota/rate limit: the model exists but this key has no (or no more) quota for it: free tier often has none for *pro* models]"
+            elif e.code == 404 and "no longer available" in txt:
+                hint = "   [retired model: use a newer one]"
+            return False, f"HTTP {e.code}: {txt}{hint}"
+        except Exception as e:
+            return False, f"{type(e).__name__}: {e}"
+    return False, "unreachable"
 
 
 def _working_name(api_base, key, name):
     """Try `name`, then the 'models/'-prefixed form. -> (usable name or None, last error)."""
-    err = ""
+    first_err = ""
     for cand in (name, name if name.startswith("models/") else "models/" + name):
         good, detail = chat_ping(api_base, key, cand)
         if good:
             return cand, detail
-        err = detail
-    return None, err
+        first_err = first_err or detail                      # report the error of the name as configured, not of the fallback form
+    return None, first_err
 
 
 def check_models(cfg, key, auto=True, chat=True):
@@ -119,8 +130,8 @@ def check_models(cfg, key, auto=True, chat=True):
             warn(f"chat ping '{name}' FAILED: {detail}")
             if not auto:
                 bad(f"model '{name}' is not usable (XV6_EVO_AUTO_MODELS=0: not replacing it)"); problems.append(name); continue
-            cands = [c for c in (rank_models(ids, kind) if kind else rank_models(ids, "pro") + rank_models(ids, "flash"))
-                     if c not in tried_bad and c not in [x["name"] for x in llm["models"] if x is not m]][:4]
+            pool = rank_models(ids, "pro") + rank_models(ids, "flash") if kind != "flash" else rank_models(ids, "flash")
+            cands = [c for c in pool if c not in tried_bad][:6]          # a failing pro slot falls back to the best flash models
             for c in cands:
                 use, d2 = _working_name(base, key, c)
                 if use:
@@ -143,6 +154,15 @@ def check_models(cfg, key, auto=True, chat=True):
                 warn(f"model '{name}' is NOT listed for this key -> using '{repl}'"); m["name"] = repl
             else:
                 bad(f"model '{name}' is not listed for this key"); problems.append(name)
+    merged = {}
+    for m in llm["models"]:                                 # two slots may have ended on the same model: one entry, summed weight
+        if m["name"] in merged:
+            merged[m["name"]]["weight"] = merged[m["name"]].get("weight", 1.0) + m.get("weight", 1.0)
+        else:
+            merged[m["name"]] = m
+    if len(merged) != len(llm["models"]):
+        warn("both model slots resolved to the same model: merged into one entry")
+        llm["models"] = list(merged.values())
     return problems
 
 
