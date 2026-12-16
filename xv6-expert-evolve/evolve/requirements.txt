@@ -1,0 +1,9 @@
+# What the bundled OpenEvolve needs at run time (taken from its pyproject.toml). Install INTO a venv with:
+#   pip install -r evolve/requirements.txt          (do NOT `pip install -e third_party/openevolve`: not needed)
+openai>=1.0.0
+pyyaml>=6.0
+numpy>=1.22.0
+tqdm>=4.64.0
+flask
+dacite>=1.9.2
+cloudpickle>=2.0.0
