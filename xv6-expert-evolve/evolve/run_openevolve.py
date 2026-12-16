@@ -27,7 +27,7 @@ def main():
     ap.add_argument("--fitness", default=os.environ.get("XV6_EVO_FITNESS", "pareto"), choices=["pareto", "win_all", "raw"])
     ap.add_argument("--no-check", action="store_true", help="skip the preflight")
     ap.add_argument("--no-api", action="store_true", help="preflight without contacting the API")
-    ap.add_argument("--chat", action="store_true", help="preflight also sends one tiny chat request per model")
+    ap.add_argument("--no-chat", action="store_true", help="preflight: do not send the 1-token chat request per model")
     ap.add_argument("--dry-run", action="store_true", help="do everything except starting the evolution")
     args, passthrough = ap.parse_known_args()
 
@@ -46,7 +46,7 @@ def main():
         for k in dropped:
             print(f"WARNING: this OpenEvolve has no config key '{k}': dropped")
     else:
-        good, cfg = oe_check.run_checks(args.config, api=not args.no_api, chat=args.chat, auto=auto)
+        good, cfg = oe_check.run_checks(args.config, api=not args.no_api, chat=not args.no_chat, auto=auto)
         if not good:
             sys.exit("preflight failed: fix the [FAIL] lines above (or --no-check to skip)")
 

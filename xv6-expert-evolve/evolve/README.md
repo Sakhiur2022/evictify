@@ -118,7 +118,7 @@ finds `../third_party/openevolve` (or `$OPENEVOLVE_DIR`), puts it on `sys.path`,
 ```bash
 bash evolve/setup_env.sh                          # once: venv (if none active) + pip install -r evolve/requirements.txt + offline preflight
 export OPENAI_API_KEY="your-gemini-api-key"       # sic: OpenEvolve reads OPENAI_API_KEY; GEMINI_API_KEY is accepted as a fallback
-python3 evolve/oe_check.py --chat                 # key ok? endpoint reachable? your model names exist? (one tiny chat request per model)
+python3 evolve/oe_check.py                        # key ok? endpoint reachable? every model answers a 1-token chat request?
 python3 evolve/run_openevolve.py 10 --dry-run     # shows the resolved config + the exact command
 bash evolve/run_evolution_gemini.sh 10            # trial: preflight, selftests, noise calibration, 10 iterations, final gate vs the expert
 bash evolve/run_evolution_gemini.sh 400           # the real run

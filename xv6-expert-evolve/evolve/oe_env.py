@@ -36,6 +36,10 @@ def import_openevolve():
     try:
         oe = importlib.import_module("openevolve")
     except ImportError as e:
+        name = getattr(e, "name", None)
+        if isinstance(e, ModuleNotFoundError) and name and name.split(".")[0] != "openevolve":
+            raise SystemExit(f"OpenEvolve needs the python package '{name}', which is not installed in this environment ({sys.executable}).\n"
+                             f"  fix:  pip install -r {os.path.join(HERE, 'requirements.txt')}      (or: bash evolve/setup_env.sh)")
         raise SystemExit(f"cannot import openevolve ({e}).\n  looked in: {d or '(no third_party/openevolve found; set OPENEVOLVE_DIR)'}")
     if d and not os.path.abspath(getattr(oe, "__file__", None) or "").startswith(d) and getattr(oe, "__file__", None):
         print(f"WARNING: openevolve was imported from {oe.__file__}, not from {d} (a pip-installed copy shadows it)", file=sys.stderr)

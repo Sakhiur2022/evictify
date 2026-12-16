@@ -1,11 +1,12 @@
-"""Preflight for the Gemini/OpenEvolve run.   python3 evolve/oe_check.py [--config FILE] [--no-api] [--chat]
+"""Preflight for the Gemini/OpenEvolve run.   python3 evolve/oe_check.py [--config FILE] [--no-api] [--no-chat]
 
 Checks (nothing is modified, nothing in third_party is written):
   1 OpenEvolve found + importable from third_party, version
   2 python dependencies
   3 project files and gcc
   4 config keys known to THIS OpenEvolve, config loads with its own Config class
-  5 API key present; Gemini endpoint reachable; the configured model names exist for your key (suggests/auto-picks otherwise)
+  5 API key present; Gemini endpoint reachable; every configured model answers a 1-token chat request (otherwise the next-best
+    model that does is used, or the exact server error is shown)
 """
 import json, os, re, shutil, sys, urllib.error, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -37,80 +38,132 @@ def list_models(api_base, key, timeout=25):
     return [i for i in ids if i], None
 
 
+def _score(i):
+    """(kind, sort key) for a usable gemini pro/flash id, else None. Higher key = newer / more stable."""
+    m = re.match(r"gemini-(\d+(?:\.\d+)?)-(pro|flash)(.*)$", i)
+    if not m or any(b in i for b in _BAD):
+        return None
+    suffix = m.group(3)
+    stable = not re.search(r"preview|\d{2}-\d{2}|\d{3}$", suffix)
+    return m.group(2), (float(m.group(1)), stable, -len(suffix))
+
+
+def rank_models(available, kind):
+    """Gemini `kind` ('pro'|'flash') ids, best first (newest version, stable before preview)."""
+    sc = [(_score(i)[1], i) for i in available if _score(i) and _score(i)[0] == kind]
+    return [i for _, i in sorted(sc, reverse=True)]
+
+
 def pick_models(available):
-    """Newest non-lite/non-preview-of-lesser-version Gemini pro and flash model among `available`."""
-    best = {}
-    for i in available:
-        m = re.match(r"gemini-(\d+(?:\.\d+)?)-(pro|flash)(.*)$", i)
-        if not m or any(b in i for b in _BAD):
-            continue
-        ver, kind, suffix = float(m.group(1)), m.group(2), m.group(3)
-        stable = not re.search(r"preview|\d{2}-\d{2}|\d{3}$", suffix)
-        score = (ver, stable, -len(suffix))
-        if kind not in best or score > best[kind][0]:
-            best[kind] = (score, i)
-    return best.get("pro", (None, None))[1], best.get("flash", (None, None))[1]
+    p, f = rank_models(available, "pro"), rank_models(available, "flash")
+    return (p[0] if p else None), (f[0] if f else None)
 
 
-def check_models(cfg, key, auto=True, chat=False):
-    """Verify cfg['llm']['models'] against the endpoint; replace unavailable names (when auto). Returns list of problems."""
+def chat_ping(api_base, key, model, timeout=90):
+    """One tiny real chat request. -> (ok, detail) ; detail carries the server's error body on failure."""
+    body = json.dumps({"model": model, "messages": [{"role": "user", "content": "reply with: ok"}], "max_tokens": 256}).encode()
+    req = urllib.request.Request(api_base.rstrip("/") + "/chat/completions", data=body,
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            d = json.load(r)
+        return True, (d["choices"][0]["message"].get("content") or "")[:30]
+    except urllib.error.HTTPError as e:
+        return False, f"HTTP {e.code}: " + re.sub(r"\s+", " ", e.read()[:400].decode("utf8", "replace"))
+    except Exception as e:
+        return False, f"{type(e).__name__}: {e}"
+
+
+def _working_name(api_base, key, name):
+    """Try `name`, then the 'models/'-prefixed form. -> (usable name or None, last error)."""
+    err = ""
+    for cand in (name, name if name.startswith("models/") else "models/" + name):
+        good, detail = chat_ping(api_base, key, cand)
+        if good:
+            return cand, detail
+        err = detail
+    return None, err
+
+
+def check_models(cfg, key, auto=True, chat=True):
+    """Verify every configured model by LISTING and by a real 1-token chat request (a listed model can still be retired or
+    uncallable, which shows up as a 404 only on chat). Unusable ones are replaced, when auto, by the next-best model that answers."""
     llm = cfg["llm"]
-    ids, err = list_models(llm["api_base"], key)
+    base = llm["api_base"]
+    ids, err = list_models(base, key)
     if ids is None:
-        warn(f"could not list models at {llm['api_base']}: {err}")
+        warn(f"could not list models at {base}: {err}")
         if "HTTP 401" in err or "HTTP 403" in err or "HTTP 400" in err:
             bad("the API key was rejected (check that OPENAI_API_KEY holds your Google AI Studio key)")
             return ["key"]
         if not err.startswith("HTTP"):                      # DNS / connection refused / timeout: every LLM call would fail and retry for minutes
-            bad(f"cannot reach {llm['api_base']} ({err}). Check your network/proxy, or pass --no-api to skip this check")
+            bad(f"cannot reach {base} ({err}). Check your network/proxy, or pass --no-api to skip this check")
             return ["network"]
         warn("endpoint answered but does not list models: continuing with the configured model names")
-        return []
-    ok(f"endpoint reachable, {len(ids)} models visible to this key")
-    pro, fast = pick_models(ids)
-    problems = []
+        ids = []
+    else:
+        ok(f"endpoint reachable, {len(ids)} models visible to this key")
+    problems, tried_bad = [], set()
     for m in llm["models"]:
-        if m["name"] in ids:
-            ok(f"model '{m['name']}' available")
-            continue
-        repl = pro if "pro" in m["name"] else fast if "flash" in m["name"] else (pro or fast)
-        if auto and repl:
-            warn(f"model '{m['name']}' is NOT available for this key -> using '{repl}' instead (set XV6_EVO_AUTO_MODELS=0 to disable)")
-            m["name"] = repl
+        name = m["name"]
+        kind = "pro" if "pro" in name else "flash" if "flash" in name else None
+        if chat:
+            use, detail = _working_name(base, key, name)
+            if use:
+                if use != name:
+                    warn(f"model '{name}' only works as '{use}': using that")
+                    m["name"] = use
+                ok(f"chat ping '{m['name']}': {detail!r}")
+                continue
+            tried_bad.add(name)
+            warn(f"chat ping '{name}' FAILED: {detail}")
+            if not auto:
+                bad(f"model '{name}' is not usable (XV6_EVO_AUTO_MODELS=0: not replacing it)"); problems.append(name); continue
+            cands = [c for c in (rank_models(ids, kind) if kind else rank_models(ids, "pro") + rank_models(ids, "flash"))
+                     if c not in tried_bad and c not in [x["name"] for x in llm["models"] if x is not m]][:4]
+            for c in cands:
+                use, d2 = _working_name(base, key, c)
+                if use:
+                    warn(f"-> using '{use}' instead of '{name}' (it answered: {d2!r})")
+                    m["name"] = use
+                    break
+                tried_bad.add(c)
+                warn(f"   candidate '{c}' also failed: {d2}")
+            else:
+                bad(f"no working replacement found for '{name}'. Test by hand to see the exact error:\n"
+                    f"        curl -s -i {base.rstrip('/')}/chat/completions -H \"Authorization: Bearer $OPENAI_API_KEY\" "
+                    f"-H 'Content-Type: application/json' -d '{{\"model\":\"MODEL\",\"messages\":[{{\"role\":\"user\",\"content\":\"hi\"}}],\"max_tokens\":50}}'\n"
+                    f"        gemini ids your key can list: " + ", ".join(sorted(i for i in ids if i.startswith("gemini"))[:30]))
+                problems.append(name)
+        elif name in ids:
+            ok(f"model '{name}' listed")
         else:
-            bad(f"model '{m['name']}' is not available for this key; available gemini ids: " +
-                ", ".join(sorted(i for i in ids if i.startswith('gemini'))[:25]))
-            problems.append(m["name"])
-    if chat and not problems:
-        for m in llm["models"]:
-            body = json.dumps({"model": m["name"], "messages": [{"role": "user", "content": "reply with: ok"}], "max_tokens": 64}).encode()
-            req = urllib.request.Request(llm["api_base"].rstrip("/") + "/chat/completions", data=body,
-                                         headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-            try:
-                with urllib.request.urlopen(req, timeout=60) as r:
-                    ok(f"chat ping '{m['name']}': {json.load(r)['choices'][0]['message']['content'][:30]!r}")
-            except Exception as e:
-                bad(f"chat ping '{m['name']}' failed: {e}"); problems.append(m["name"])
+            repl = (rank_models(ids, kind) or [None])[0] if kind else None
+            if auto and repl:
+                warn(f"model '{name}' is NOT listed for this key -> using '{repl}'"); m["name"] = repl
+            else:
+                bad(f"model '{name}' is not listed for this key"); problems.append(name)
     return problems
 
 
-def run_checks(config=DEFAULT_CONFIG, api=True, chat=False, auto=True):
+def run_checks(config=DEFAULT_CONFIG, api=True, chat=True, auto=True):
     """-> (ok?, cfg dict pruned for this OpenEvolve and with checked model names)."""
     import yaml
     fails = 0
     print(f"python {sys.version.split()[0]}")
-    print("1) OpenEvolve")
-    oe, d = oe_env.import_openevolve()
-    ok(oe_env.describe(oe, d))
-    print("2) python packages")
+    print("1) python packages")
     missing = []
     for mod in DEPS:
         try: __import__(mod)
-        except ImportError: missing.append(mod)
+        except ImportError: missing.append(PIP_NAMES.get(mod, mod))
     if missing:
-        bad("missing: " + ", ".join(missing) + "   ->  pip install -r evolve/requirements.txt"); fails += 1
-    else:
-        ok("all dependencies importable")
+        bad("missing: " + ", ".join(missing) + f"   ->  pip install -r {os.path.join(HERE, 'requirements.txt')}   (or: bash evolve/setup_env.sh)")
+        print("\nPREFLIGHT FAILED (install the packages above first)")
+        return False, None
+    ok("all dependencies importable")
+    print("2) OpenEvolve")
+    oe, d = oe_env.import_openevolve()
+    ok(oe_env.describe(oe, d))
     print("3) project files")
     for f in ("bio.c", "policy_evolve.h", "bcsim/stubs.c", "bcsim/main.c", "bcsim/defs.h", "evolve/evaluator.py", "evolve/seeds/dual_expert.h",
               "evolve/seeds/gclock8.h", "evolve/seeds/clock_nr.h", "evolve/csrc/timing.c", "evolve/csrc/main_time.c"):
@@ -146,5 +199,5 @@ def run_checks(config=DEFAULT_CONFIG, api=True, chat=False, auto=True):
 if __name__ == "__main__":
     a = sys.argv
     cfgp = a[a.index("--config") + 1] if "--config" in a else DEFAULT_CONFIG
-    good, _ = run_checks(cfgp, api="--no-api" not in a, chat="--chat" in a, auto=os.environ.get("XV6_EVO_AUTO_MODELS", "1") != "0")
+    good, _ = run_checks(cfgp, api="--no-api" not in a, chat="--no-chat" not in a, auto=os.environ.get("XV6_EVO_AUTO_MODELS", "1") != "0")
     sys.exit(0 if good else 1)
