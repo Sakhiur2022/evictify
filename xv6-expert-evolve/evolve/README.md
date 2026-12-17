@@ -133,6 +133,12 @@ What the launcher/preflight does for you
 * Writes `<output>/config.resolved.yaml` (absolute island-seed paths; no secrets, the key stays `${OPENAI_API_KEY}`) and runs
   `openevolve.cli.main()` with `evolve/evaluator_pareto.py`, an evaluator entry that defaults to the real-tick pareto fitness (no env var to forget).
 * OpenEvolve's worker pool uses the `spawn` start method, which re-imports the launcher in every worker: the launcher keeps all work under `if __name__ == "__main__"`.
+* **Seed evaluation first** (step 6 of the launcher, `--no-seed-check` to skip): the three island seeds are evaluated in-process exactly as OpenEvolve will do it,
+  so an infrastructure problem (compiler, unwritable cache, ...) fails immediately with a traceback instead of as an OpenEvolve error.
+* **Feature dimensions** are `miss_ratio_gm_train` and `mem_policy_pct_of_data`: exact, bounded and present on EVERY program. Failed candidates carry neutral values
+  (OpenEvolve raises, and the whole run dies, if a program lacks a configured feature, and it min-max scales features, so a placeholder outlier would
+  collapse the grid). `evaluate()` never raises: an internal error becomes a failed result with the traceback in its artifacts.
+* The expert's timed binaries are cached in `.cache/bin/` by copy + atomic rename inside that directory (works when `/tmp` and the project are on different filesystems).
 * Other knobs: `--fitness pareto|win_all|raw`, `--seed FILE`, `--config FILE`, `--output DIR`, `--no-check`, `--no-api`, `--checkpoint DIR` (passed through).
 * Resume: `bash evolve/run_evolution_gemini.sh 400 --checkpoint evolve/openevolve_gemini/checkpoints/checkpoint_100`.
 * Tested against official OpenEvolve 0.4.1 (GitHub HEAD, Dec 2026) and against an older copy lacking `__init__.py`; `third_party/` hashed identical before and after a run.

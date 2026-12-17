@@ -120,7 +120,7 @@ database:
   elite_selection_ratio: 0.15
   exploration_ratio: 0.25
   exploitation_ratio: 0.6
-  feature_dimensions: ["miss_ratio_gm_train", "cycles_per_request"]   # measured: exact misses x real cycles
+  feature_dimensions: ["miss_ratio_gm_train", "mem_policy_pct_of_data"]   # exact, bounded, present on every program (failed ones too)
   feature_bins: 8
 
 evaluator:

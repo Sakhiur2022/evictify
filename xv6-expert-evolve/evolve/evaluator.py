@@ -37,7 +37,10 @@ MEM_WEIGHT = float(os.environ.get("XV6_EVO_MEM_WEIGHT", "0.25"))   # 0 = ignore 
 DEFINES = ["-DBCACHE_EVOLVED", "-DBCACHE_LOOKUP_HASH"]
 LRU_SEED = os.path.join(HERE, "seeds", "lru.h")
 CACHE_DIR = os.path.join(HERE, ".cache")
-INFEASIBLE = {"combined_score": 0.0, "valid": 0.0}
+# Feature dimensions used by config_gemini.yaml. OpenEvolve raises (and the whole run dies) when a program lacks one, failed programs
+# included, so every failure result carries in-range neutral values (1.0 = LRU's miss ratio, 0.0 bytes of policy state).
+FEATURES_NEUTRAL = {"miss_ratio_gm_train": 1.0, "mem_policy_pct_of_data": 0.0}
+INFEASIBLE = {"combined_score": 0.0, "valid": 0.0, **FEATURES_NEUTRAL}
 EXPERT_SEED = os.path.join(HERE, "seeds", "dual_expert.h")
 EXPERT_REF = os.path.join(HERE, "expert_ref.json")
 # XV6_EVO_FITNESS=raw      combined_score = memory-discounted speedup vs LRU (original behaviour)
@@ -52,7 +55,7 @@ def _gm(xs):
 
 
 def _fail(stage, msg, extra=None):
-    m = dict(INFEASIBLE); m["failed_stage"] = {"lint": 1.0, "build": 2.0, "sanity": 3.0, "suite": 4.0}[stage]
+    m = dict(INFEASIBLE); m["failed_stage"] = {"lint": 1.0, "build": 2.0, "sanity": 3.0, "suite": 4.0, "internal": 5.0}[stage]
     a = {"error": f"{stage} failed", "details": msg[-2500:]}
     if extra: a.update(extra)
     return EvaluationResult(metrics=m, artifacts=a)
@@ -158,8 +161,9 @@ def _expert_timed(nb):
         t = tempfile.mkdtemp(prefix="xv6exp_")
         try:
             built = harness.build_timed(t, f"e{nb}", nb, DEFINES, policy=EXPERT_SEED)
-            os.replace(built, exe + f".{os.getpid()}.tmp")
-            os.replace(exe + f".{os.getpid()}.tmp", exe)
+            part = exe + f".{os.getpid()}.part"
+            shutil.copy2(built, part)                       # copy (not rename): /tmp and the project may be different filesystems
+            os.replace(part, exe)                           # atomic: same directory
         finally:
             shutil.rmtree(t, ignore_errors=True)
     return exe
@@ -246,7 +250,6 @@ def _evaluate_pareto(program_path, tmp, heldout):
         art["slowest_cells_vs_expert"] = "workload | NBUF | cpu ratio expert/candidate (<1: candidate slower)\n" + \
             "\n".join(f"{k[0]} | {k[1]} | {v:.3f}" for k, v in slow)
     else:
-        m["cycles_per_request"] = 1e9                      # MAP-Elites feature; not measured (screened out or cpu axis off)
         art["note"] = "exact axis below the screening threshold: not timed (fitness = weakest exact axis)"
     terms = {a: tr[a] for a in ("miss", "worst", "cpu", "mem") if a in AXES and a in tr}
     art["vs_expert"] = ("axis gain vs the expert (>1 better; fitness = min):\n" + "\n".join(f"{k}: {v:.4f}" for k, v in terms.items()) +
@@ -265,7 +268,7 @@ def _evaluate_pareto(program_path, tmp, heldout):
     return EvaluationResult(metrics=m, artifacts=art)
 
 
-def evaluate(program_path, heldout=True, _raw=False):
+def _evaluate_checked(program_path, heldout=True, _raw=False):
     src = open(program_path).read()
     ref = open(LRU_SEED).read()
     # 1. lint ------------------------------------------------------------------------------
@@ -334,6 +337,16 @@ def evaluate(program_path, heldout=True, _raw=False):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def evaluate(program_path, heldout=True, _raw=False):
+    """Entry point used by OpenEvolve. Never raises: an internal error becomes a failed result (with feature values) plus the traceback
+    in the artifacts, so one broken evaluation cannot kill the run. (run_openevolve.py evaluates the seeds first, where such errors are loud.)"""
+    try:
+        return _evaluate_checked(program_path, heldout, _raw)
+    except Exception:
+        import traceback
+        return _fail("internal", traceback.format_exc())
+
+
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
@@ -341,3 +354,4 @@ if __name__ == "__main__":
     print(json.dumps(r.metrics, indent=2))
     for k, v in r.artifacts.items():
         print(f"--- {k}\n{v}")
+

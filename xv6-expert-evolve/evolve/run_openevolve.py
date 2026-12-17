@@ -16,6 +16,30 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import oe_env
 
 
+def seed_check(main_seed, island_seeds):
+    """Evaluate the seeds exactly like OpenEvolve will (same evaluator, in this process) BEFORE starting. An infrastructure bug (build
+    problem, unwritable cache, missing tool) then fails here with a traceback, instead of as a confusing OpenEvolve error."""
+    import time
+    import evaluator_pareto                      # sets XV6_EVO_FITNESS default; exposes evaluate()
+    print("\n6) seed evaluation (the same code path OpenEvolve will use)")
+    seeds = [(main_seed, True)] + [(p, False) for p in island_seeds if p and os.path.abspath(p) != os.path.abspath(main_seed)]
+    for path, is_main in seeds:
+        t0 = time.time()
+        r = evaluator_pareto.evaluate(path)
+        m, a = r.metrics, r.artifacts
+        name = os.path.basename(path)
+        if m.get("valid", 0) != 1.0:
+            msg = f"seed {name} did not evaluate: {a.get('error', '?')}\n{a.get('details', '')[-1500:]}"
+            if is_main:
+                sys.exit("  [FAIL] " + msg)
+            print("  [warn] " + msg)
+            continue
+        print(f"  [ok]   {name}: combined_score {m['combined_score']:.4f}  ({time.time() - t0:.0f}s)")
+        if is_main and abs(m["combined_score"] - 1.0) > 0.03 and os.environ.get("XV6_EVO_FITNESS") != "raw":
+            print(f"  [warn] the main seed should score ~1.000 against itself under this fitness, got {m['combined_score']:.4f}: "
+                  "check that --seed is the expert (seeds/dual_expert.h)")
+
+
 def main():
     # NOTE: everything lives in main() behind the __main__ guard on purpose: OpenEvolve's worker pool uses the "spawn"
     # start method, which re-imports this file in every worker; top-level code here would run the launcher again.
@@ -28,6 +52,7 @@ def main():
     ap.add_argument("--no-check", action="store_true", help="skip the preflight")
     ap.add_argument("--no-api", action="store_true", help="preflight without contacting the API")
     ap.add_argument("--no-chat", action="store_true", help="preflight: do not send the 1-token chat request per model")
+    ap.add_argument("--no-seed-check", action="store_true", help="do not evaluate the island seeds before starting OpenEvolve")
     ap.add_argument("--dry-run", action="store_true", help="do everything except starting the evolution")
     args, passthrough = ap.parse_known_args()
 
@@ -63,6 +88,9 @@ def main():
     argv = [os.path.join(oe_env.find_openevolve() or "", "openevolve-run.py"), os.path.abspath(args.seed),
             os.path.join(HERE, "evaluator_pareto.py"), "--config", resolved, "--iterations", str(args.iterations),
             "--output", out, *passthrough]
+    if not args.no_check and not args.no_seed_check and not args.dry_run:
+        seed_check(args.seed, cfg.get("database", {}).get("island_initial_programs") or [])
+
     print("\nfitness :", args.fitness, "\nconfig  :", resolved, "\ncommand :", "python3", *argv, flush=True)
     if args.dry_run:
         sys.exit(0)
