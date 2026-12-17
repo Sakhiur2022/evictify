@@ -36,7 +36,8 @@ verdicts = {}
 try:
     nf = evaluator._noise()
     import timing
-    print(f"cpu noise floor (expert vs itself): {100 * nf:.2f}%   governor: {timing.governor()}   pinned cpu: {timing.pick_cpu()}")
+    _n = timing.load_noise() or {}
+    print(f"cpu noise floor (expert vs itself): {100 * nf:.2f}%   tick source: {_n.get('backend', '?')}   governor: {timing.governor()}   pinned cpu: {timing.pick_cpu()}")
     for which in ("train", "heldout"):
         r = evaluator._pareto(path, tmp, which, blocks, reps, do_timing=(which == "train" or "--no-heldout-timing" not in a), screen=False)
         print(f"\n== {which.upper()} ==")

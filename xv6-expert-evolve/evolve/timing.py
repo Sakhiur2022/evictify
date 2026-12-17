@@ -26,11 +26,35 @@ MAX_REPS = 150
 
 
 def pick_cpu():
+    """CPU to time on: $XV6_EVO_CPU, else the core chosen by calibrate.py (stored in .cache/noise_floor.json), else the last allowed one."""
     env = os.environ.get("XV6_EVO_CPU")
     if env:
         return int(env)
     allowed = sorted(os.sched_getaffinity(0))
-    return allowed[-1]                     # last allowed CPU: usually the least busy / an isolated one
+    d = load_noise()
+    if d and d.get("cpu") is not None and int(d["cpu"]) in allowed:
+        return int(d["cpu"])
+    return allowed[-1]
+
+
+def autotune_cpu(exe, cfg, max_cpus=32, blocks=5, reps=30):
+    """Probe the allowed cores with the same fixed workload and return (best cpu, {cpu: (spread, median ticks)}).
+    best = smallest block-to-block spread (quietest), ties -> fastest.  Avoids slow E-cores, busy SMT siblings, cores with interrupts."""
+    allowed = sorted(os.sched_getaffinity(0))
+    step = max(1, len(allowed) // max_cpus)
+    old, res = os.sched_getaffinity(0), {}
+    try:
+        for c in allowed[::step]:
+            try:
+                os.sched_setaffinity(0, {c})
+            except OSError:
+                continue
+            mins = [min(harness.run_timed(exe, cfg, reps)[1]) for _ in range(blocks)]
+            res[c] = (max(mins) / min(mins), statistics.median(mins))
+    finally:
+        os.sched_setaffinity(0, old)
+    best = min(res, key=lambda c: (round(res[c][0], 2), res[c][1]))
+    return best, res
 
 
 @contextlib.contextmanager

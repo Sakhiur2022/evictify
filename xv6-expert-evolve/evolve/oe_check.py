@@ -193,6 +193,15 @@ def run_checks(config=DEFAULT_CONFIG, api=True, chat=True, auto=True):
         bad("gcc not found (sudo apt install gcc)"); fails += 1
     else:
         ok("project files and gcc present")
+    try:
+        par = int(open("/proc/sys/kernel/perf_event_paranoid").read().strip())
+        if par <= 2:
+            ok(f"perf counters allowed (paranoid={par}): cpu ticks use the quietest source if the CPU exposes a PMU (not in most VMs)")
+        else:
+            warn(f"perf counters blocked (kernel.perf_event_paranoid={par}): cpu ticks use thread CPU time instead. For the quietest source: "
+                 "sudo sysctl kernel.perf_event_paranoid=1")
+    except (OSError, ValueError):
+        warn("cannot read perf_event_paranoid (not Linux?): cpu ticks use thread CPU time or the TSC")
     print("4) config")
     cfg = yaml.safe_load(open(config))
     try:

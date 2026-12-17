@@ -105,6 +105,9 @@ def _no_aslr():
         pass
 
 
+LAST_BACKEND = "unknown"      # tick source of the last timed run: perf-cycles-user | thread-cpu-time | tsc-wall
+
+
 def run_timed(exe, cfg, reps, warmup=2, timeout=120):
     """cfg as in run().  Returns (csv dict of the printed run, [TSC cycles of each timed repetition])."""
     try:
@@ -116,6 +119,9 @@ def run_timed(exe, cfg, reps, warmup=2, timeout=120):
         raise RunError((r.stderr.strip() or r.stdout.strip()[-400:])[-600:])
     hdr = row = times = None
     for l in r.stdout.splitlines():
+        if l.startswith("BACKEND,"):
+            global LAST_BACKEND
+            LAST_BACKEND = l.split(",", 1)[1].strip()
         if l.startswith("CSVH,"):
             hdr = l.split(",")[1:]
         elif l.startswith("CSV,"):

@@ -168,6 +168,13 @@ better on every axis. A policy that cuts misses but costs more CPU is a **TRADE-
 * `calibrate.py` measures the expert against an identical second build of itself -> noise floor `nf`; cpu differences within `nf` are a TIE.
 * Timing sections are serialised across OpenEvolve workers with a file lock. Candidates whose exact axes are already clearly worse (<0.97) are not timed.
 * `beat_expert.py` is the final gate (train + held-out, 12 blocks x 20 reps): verdict BEATS / DOMINATES / TRADE-OFF.
+* **Tick source** (`csrc/timing.c`, env `XV6_EVO_TICKS=auto|perf|thread|tsc`, default `auto` = first that works): `perf` = user-mode CPU cycle counter of
+  the thread (not wall time: descheduling/interrupts/other processes are not counted, frequency independent; needs `kernel.perf_event_paranoid<=2` and a PMU),
+  else `thread` = thread CPU time, else `tsc` = wall-clock TSC (noisiest). Reported by `calibrate.py`, `beat_expert.py` and `selftest_timing.py`.
+* **Core choice**: `calibrate.py` probes the allowed cores with a fixed workload and times on the quietest one (stored in `.cache/noise_floor.json`);
+  `export XV6_EVO_CPU=N` forces one. (Avoid E-cores and SMT siblings; `lscpu -e`.)
+* **Noisy machine**: if the calibrated noise floor exceeds `XV6_EVO_NF_MAX` (default 5%) the runner stops with options instead of optimising against noise:
+  quiet the machine / enable perf counters, drop the cpu axis (`XV6_EVO_AXES=miss,worst,mem`), or accept it (`XV6_EVO_ACCEPT_NOISE=1`: cpu differences below the noise floor become ties).
 * Limits: this measures CPU cost of the policy path on the host; it does not include disk latency (a miss is counted, not timed), and ticks are
   specific to your CPU. Confirm the winner in xv6 (`bcbench`). Quiet machine: `sudo cpupower frequency-set -g performance`, turbo off, nothing else running.
 

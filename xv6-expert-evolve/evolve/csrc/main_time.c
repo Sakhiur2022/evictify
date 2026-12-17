@@ -10,6 +10,7 @@ extern int open(const char *, int, ...);   /* xv6 fcntl.h shadows the system one
 #include "types.h"
 #include "defs.h"
 unsigned long long host_timer_last(void);
+const char *host_timer_backend(void);
 int main(int argc, char **argv){
   int a[8] = {0, 5, 2, 120, 4, 40, 3, 5};
   int i, r, sv, dn, warm, reps;
@@ -27,6 +28,7 @@ int main(int argc, char **argv){
   }
   fflush(stdout); dup2(sv, 1);
   bcache_bench(a[2], a[3], a[4], a[5], a[6], a[7], 0);        // printed run: CSV line for exact counters
+  printf("BACKEND,%s\n", host_timer_backend());
   printf("TIMES");
   for(r = 0; r < reps; r++) printf(",%llu", t[r]);
   printf("\n");
