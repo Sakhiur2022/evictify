@@ -133,6 +133,9 @@ What the launcher/preflight does for you
 * Writes `<output>/config.resolved.yaml` (absolute island-seed paths; no secrets, the key stays `${OPENAI_API_KEY}`) and runs
   `openevolve.cli.main()` with `evolve/evaluator_pareto.py`, an evaluator entry that defaults to the real-tick pareto fitness (no env var to forget).
 * OpenEvolve's worker pool uses the `spawn` start method, which re-imports the launcher in every worker: the launcher keeps all work under `if __name__ == "__main__"`.
+* **Thinking budget**: Gemini's hidden reasoning tokens count against `llm.max_tokens`. Unbounded, ~30k of 32k tokens went to thinking and the code came back cut off
+  (`finish_reason=length`) or empty. `config_gemini.yaml` sets `reasoning_effort: "low"` + `max_tokens: 48000`; the preflight sends that same parameter in its chat ping
+  and removes it (with a warning) if a model rejects it. Still truncated? try `"minimal"`, or raise `max_tokens` (Gemini allows up to ~65k output tokens).
 * **Seed evaluation first** (step 6 of the launcher, `--no-seed-check` to skip): the three island seeds are evaluated in-process exactly as OpenEvolve will do it,
   so an infrastructure problem (compiler, unwritable cache, ...) fails immediately with a traceback instead of as an OpenEvolve error.
 * **Feature dimensions** are `miss_ratio_gm_train` and `mem_policy_pct_of_data`: exact, bounded and present on EVERY program. Failed candidates carry neutral values

@@ -59,9 +59,12 @@ def pick_models(available):
     return (p[0] if p else None), (f[0] if f else None)
 
 
-def chat_ping(api_base, key, model, timeout=90):
+def chat_ping(api_base, key, model, timeout=90, effort=None):
     """One tiny real chat request. -> (ok, detail) ; detail carries the server's error body on failure."""
-    body = json.dumps({"model": model, "messages": [{"role": "user", "content": "reply with: ok"}], "max_tokens": 256}).encode()
+    payload = {"model": model, "messages": [{"role": "user", "content": "reply with: ok"}], "max_tokens": 512}
+    if effort:
+        payload["reasoning_effort"] = effort                 # the same parameter OpenEvolve will send
+    body = json.dumps(payload).encode()
     req = urllib.request.Request(api_base.rstrip("/") + "/chat/completions", data=body,
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     for attempt in (0, 1):
@@ -85,15 +88,20 @@ def chat_ping(api_base, key, model, timeout=90):
     return False, "unreachable"
 
 
-def _working_name(api_base, key, name):
-    """Try `name`, then the 'models/'-prefixed form. -> (usable name or None, last error)."""
+def _working_name(api_base, key, name, effort=None):
+    """Try `name` with the configured reasoning_effort, then the 'models/'-prefixed form.
+    -> (usable name or None, detail/last error, effort_rejected: True if it only worked WITHOUT reasoning_effort)."""
     first_err = ""
     for cand in (name, name if name.startswith("models/") else "models/" + name):
-        good, detail = chat_ping(api_base, key, cand)
+        good, detail = chat_ping(api_base, key, cand, effort=effort)
         if good:
-            return cand, detail
-        first_err = first_err or detail                      # report the error of the name as configured, not of the fallback form
-    return None, first_err
+            return cand, detail, False
+        first_err = first_err or detail
+        if effort and detail.startswith("HTTP 400") and re.search(r"reason|effort|thinking", detail, re.I):
+            good, detail2 = chat_ping(api_base, key, cand, effort=None)     # the model rejects the parameter itself
+            if good:
+                return cand, detail2, True
+    return None, first_err, False
 
 
 def check_models(cfg, key, auto=True, chat=True):
@@ -115,11 +123,14 @@ def check_models(cfg, key, auto=True, chat=True):
     else:
         ok(f"endpoint reachable, {len(ids)} models visible to this key")
     problems, tried_bad = [], set()
+    effort = llm.get("reasoning_effort")
+    dropped_effort = False
     for m in llm["models"]:
         name = m["name"]
         kind = "pro" if "pro" in name else "flash" if "flash" in name else None
         if chat:
-            use, detail = _working_name(base, key, name)
+            use, detail, rej = _working_name(base, key, name, effort)
+            dropped_effort = dropped_effort or rej
             if use:
                 if use != name:
                     warn(f"model '{name}' only works as '{use}': using that")
@@ -133,7 +144,8 @@ def check_models(cfg, key, auto=True, chat=True):
             pool = rank_models(ids, "pro") + rank_models(ids, "flash") if kind != "flash" else rank_models(ids, "flash")
             cands = [c for c in pool if c not in tried_bad][:6]          # a failing pro slot falls back to the best flash models
             for c in cands:
-                use, d2 = _working_name(base, key, c)
+                use, d2, rej = _working_name(base, key, c, effort)
+                dropped_effort = dropped_effort or rej
                 if use:
                     warn(f"-> using '{use}' instead of '{name}' (it answered: {d2!r})")
                     m["name"] = use
@@ -154,6 +166,14 @@ def check_models(cfg, key, auto=True, chat=True):
                 warn(f"model '{name}' is NOT listed for this key -> using '{repl}'"); m["name"] = repl
             else:
                 bad(f"model '{name}' is not listed for this key"); problems.append(name)
+    if dropped_effort:
+        warn(f"a model rejected reasoning_effort='{effort}': removed it from the resolved config. Without it Gemini may spend most of max_tokens on "
+             "hidden thinking and cut the code off (watch for 'cut off at the token limit' warnings)")
+        llm.pop("reasoning_effort", None)
+        for m in llm["models"]:
+            m.pop("reasoning_effort", None)
+    elif effort and chat:
+        ok(f"reasoning_effort='{effort}' accepted (caps hidden thinking so the answer is not truncated)")
     merged = {}
     for m in llm["models"]:                                 # two slots may have ended on the same model: one entry, summed weight
         if m["name"] in merged:
