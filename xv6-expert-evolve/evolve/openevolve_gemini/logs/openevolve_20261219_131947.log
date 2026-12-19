@@ -1,0 +1,311 @@
+2026-12-19 13:19:47,664 - openevolve.controller - INFO - Logging to /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/openevolve_gemini/logs/openevolve_20261219_131947.log
+2026-12-19 13:19:47,670 - openevolve.controller - INFO - Set random seed to 42 for reproducibility
+2026-12-19 13:19:47,689 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: models/gemini-3.5-flash
+2026-12-19 13:19:47,693 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: gemini-3-flash-preview
+2026-12-19 13:19:47,693 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: models/gemini-3.5-flash (weight: 0.35), gemini-3-flash-preview (weight: 0.65)
+2026-12-19 13:19:47,703 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: models/gemini-3.5-flash (weight: 0.35), gemini-3-flash-preview (weight: 0.65)
+2026-12-19 13:19:47,705 - openevolve.prompt.sampler - INFO - Initialized prompt sampler
+2026-12-19 13:19:47,705 - openevolve.prompt.sampler - INFO - Set custom templates: system=evaluator_system_message, user=None
+2026-12-19 13:19:47,705 - openevolve.database - INFO - Initialized program database with 0 programs
+2026-12-19 13:19:47,706 - openevolve.evaluator - INFO - Successfully loaded evaluation function from /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/evaluator_pareto.py
+2026-12-19 13:19:47,706 - openevolve.evaluator - INFO - Initialized evaluator with /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/evaluator_pareto.py
+2026-12-19 13:19:47,706 - openevolve.controller - INFO - Initialized OpenEvolve with /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/seeds/dual_expert.h
+2026-12-19 13:19:47,706 - openevolve.controller - INFO - Adding initial program to database
+2026-12-19 13:19:57,415 - openevolve.evaluator - INFO - Evaluated program 5ff2312d-22e6-4a84-90ba-0247bedca909 in 9.71s: combined_score=1.0000, valid=1.0000, miss_gain_train=1.0000, worst_gain_train=1.0000, mem_gain_train=1.0000, miss_ratio_gm_train=0.8669, worst_cell_vs_lru=0.9773, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0019, cpu_ci_lo=0.9989, cpu_ci_hi=1.0110, cpu_noise_floor=0.0021, cycles_per_request=20.1387, miss_gain_heldout=1.0000, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8652
+2026-12-19 13:19:57,415 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'miss_ratio_gm_train': 4, 'mem_policy_pct_of_data': 4}
+2026-12-19 13:19:57,415 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-12-19 13:19:57,415 - openevolve.controller - INFO - Adding initial program for island 1 to database
+2026-12-19 13:19:59,578 - openevolve.evaluator - INFO - Evaluated program f44bc4d7-9a33-4cba-818e-828b84865c21 in 2.16s: combined_score=0.8977, valid=1.0000, miss_gain_train=0.8977, worst_gain_train=1.0233, mem_gain_train=16.0296, miss_ratio_gm_train=0.9656, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=0.2112, miss_gain_heldout=0.8873, worst_gain_heldout=1.0000, mem_gain_heldout=16.2849, miss_ratio_gm_heldout=0.9750
+2026-12-19 13:19:59,579 - openevolve.database - INFO - New MAP-Elites cell occupied in island 1: {'miss_ratio_gm_train': 7, 'mem_policy_pct_of_data': 0}
+2026-12-19 13:19:59,579 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-12-19 13:19:59,579 - openevolve.controller - INFO - Adding initial program for island 2 to database
+2026-12-19 13:20:02,067 - openevolve.evaluator - INFO - Evaluated program b1352845-2c64-49f8-9ab2-ca35c6704924 in 2.49s: combined_score=0.8792, valid=1.0000, miss_gain_train=0.8792, worst_gain_train=1.0233, mem_gain_train=16.0296, miss_ratio_gm_train=0.9859, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=0.2112, miss_gain_heldout=0.8756, worst_gain_heldout=1.0000, mem_gain_heldout=16.2849, miss_ratio_gm_heldout=0.9881
+2026-12-19 13:20:02,068 - openevolve.database - INFO - New MAP-Elites cell occupied in island 2: {'miss_ratio_gm_train': 7, 'mem_policy_pct_of_data': 0}
+2026-12-19 13:20:02,068 - openevolve.controller - INFO - Stored artifacts for initial program
+2026-12-19 13:20:02,071 - openevolve.process_parallel - INFO - Initialized process parallel controller with 2 workers
+2026-12-19 13:20:02,072 - openevolve.process_parallel - INFO - Started process pool with 2 workers
+2026-12-19 13:20:02,073 - openevolve.controller - INFO - Using island-based evolution with 3 islands
+2026-12-19 13:20:02,073 - openevolve.database - INFO - Island Status:
+2026-12-19 13:20:02,073 - openevolve.database - INFO -  * Island 0: 1 programs, best=1.0000, avg=1.0000, diversity=0.00, gen=0 (best: 5ff2312d-22e6-4a84-90ba-0247bedca909)
+2026-12-19 13:20:02,073 - openevolve.database - INFO -    Island 1: 1 programs, best=0.8977, avg=0.8977, diversity=0.00, gen=0 (best: f44bc4d7-9a33-4cba-818e-828b84865c21)
+2026-12-19 13:20:02,073 - openevolve.database - INFO -    Island 2: 1 programs, best=0.8792, avg=0.8792, diversity=0.00, gen=0 (best: b1352845-2c64-49f8-9ab2-ca35c6704924)
+2026-12-19 13:20:02,073 - openevolve.process_parallel - INFO - Starting process-based evolution from iteration 1 for 400 iterations (total: 401)
+2026-12-19 13:20:02,079 - openevolve.process_parallel - INFO - Early stopping enabled: patience=120, threshold=0.001, metric=combined_score
+2026-12-19 13:20:02,876 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: models/gemini-3.5-flash
+2026-12-19 13:20:02,887 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: gemini-3-flash-preview
+2026-12-19 13:20:02,888 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: models/gemini-3.5-flash (weight: 0.35), gemini-3-flash-preview (weight: 0.65)
+2026-12-19 13:20:02,889 - openevolve.prompt.sampler - INFO - Initialized prompt sampler
+2026-12-19 13:20:02,905 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: models/gemini-3.5-flash
+2026-12-19 13:20:02,914 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: models/gemini-3.5-flash (weight: 0.35), gemini-3-flash-preview (weight: 0.65)
+2026-12-19 13:20:02,915 - openevolve.prompt.sampler - INFO - Set custom templates: system=evaluator_system_message, user=None
+2026-12-19 13:20:02,923 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: gemini-3-flash-preview
+2026-12-19 13:20:02,924 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: models/gemini-3.5-flash (weight: 0.35), gemini-3-flash-preview (weight: 0.65)
+2026-12-19 13:20:02,925 - openevolve.prompt.sampler - INFO - Initialized prompt sampler
+2026-12-19 13:20:02,932 - openevolve.evaluator - INFO - Successfully loaded evaluation function from /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/evaluator_pareto.py
+2026-12-19 13:20:02,933 - openevolve.evaluator - INFO - Initialized evaluator with /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/evaluator_pareto.py
+2026-12-19 13:20:02,935 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:20:02,936 - openevolve.llm.openai - WARNING - Skipping seed parameter as Google AI Studio endpoint doesn't support it. Reproducibility may be limited.
+2026-12-19 13:20:02,951 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: models/gemini-3.5-flash (weight: 0.35), gemini-3-flash-preview (weight: 0.65)
+2026-12-19 13:20:02,954 - openevolve.prompt.sampler - INFO - Set custom templates: system=evaluator_system_message, user=None
+2026-12-19 13:20:02,976 - openevolve.evaluator - INFO - Successfully loaded evaluation function from /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/evaluator_pareto.py
+2026-12-19 13:20:02,976 - openevolve.evaluator - INFO - Initialized evaluator with /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/evaluator_pareto.py
+2026-12-19 13:20:02,979 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:20:02,979 - openevolve.llm.openai - WARNING - Skipping seed parameter as Google AI Studio endpoint doesn't support it. Reproducibility may be limited.
+2026-12-19 13:20:10,109 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=4599, completion_tokens=1693, total_tokens=6292
+2026-12-19 13:20:10,110 - openevolve.process_parallel - INFO - Iteration 2: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:20:10,142 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=5744, completion_tokens=1858, total_tokens=7602
+2026-12-19 13:20:10,142 - openevolve.process_parallel - INFO - Iteration 1: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:20:12,557 - openevolve.evaluator - INFO - Evaluated program 61e22ef3-b8e3-4968-9bf7-daf9185972f8 in 2.45s: combined_score=0.0799, valid=1.0000, miss_gain_train=0.6777, worst_gain_train=0.0799, mem_gain_train=1.4617, miss_ratio_gm_train=1.2792, worst_cell_vs_lru=0.0780, timed=0.0000, mem_policy_pct_of_data=2.4913, miss_gain_heldout=0.5737, worst_gain_heldout=0.0727, mem_gain_heldout=1.8607, miss_ratio_gm_heldout=1.5082
+2026-12-19 13:20:12,558 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:20:12,563 - openevolve.database - INFO - New MAP-Elites cell occupied in island 1: {'miss_ratio_gm_train': 7, 'mem_policy_pct_of_data': 5}
+2026-12-19 13:20:12,563 - openevolve.process_parallel - INFO - Iteration 2: Program 61e22ef3-b8e3-4968-9bf7-daf9185972f8 (parent: f44bc4d7-9a33-4cba-818e-828b84865c21) completed in 9.58s | tokens: 6292 (prompt: 4599, completion: 1693)
+2026-12-19 13:20:12,563 - openevolve.process_parallel - INFO - Metrics: combined_score=0.0799, valid=1.0000, miss_gain_train=0.6777, worst_gain_train=0.0799, mem_gain_train=1.4617, miss_ratio_gm_train=1.2792, worst_cell_vs_lru=0.0780, timed=0.0000, mem_policy_pct_of_data=2.4913, miss_gain_heldout=0.5737, worst_gain_heldout=0.0727, mem_gain_heldout=1.8607, miss_ratio_gm_heldout=1.5082
+2026-12-19 13:20:19,661 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=4705, completion_tokens=1680, total_tokens=6385
+2026-12-19 13:20:19,662 - openevolve.process_parallel - INFO - Iteration 3: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:20:20,047 - openevolve.evaluator - INFO - Evaluated program e8f151bc-3d28-49d9-8aa6-0e77761e7660 in 9.90s: combined_score=0.9881, valid=1.0000, miss_gain_train=0.9881, worst_gain_train=1.0062, mem_gain_train=1.8580, miss_ratio_gm_train=0.8773, worst_cell_vs_lru=0.9833, timed=1.0000, mem_policy_pct_of_data=1.8215, cpu_gain_train=1.0163, cpu_ci_lo=1.0123, cpu_ci_hi=1.0196, cpu_noise_floor=0.0021, cycles_per_request=21.7407, miss_gain_heldout=0.9832, worst_gain_heldout=0.9873, mem_gain_heldout=1.8664, miss_ratio_gm_heldout=0.8799
+2026-12-19 13:20:20,049 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:20:20,052 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'miss_ratio_gm_train': 0, 'mem_policy_pct_of_data': 4}
+2026-12-19 13:20:20,052 - openevolve.process_parallel - INFO - Iteration 1: Program e8f151bc-3d28-49d9-8aa6-0e77761e7660 (parent: 5ff2312d-22e6-4a84-90ba-0247bedca909) completed in 17.11s | tokens: 7602 (prompt: 5744, completion: 1858)
+2026-12-19 13:20:20,052 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9881, valid=1.0000, miss_gain_train=0.9881, worst_gain_train=1.0062, mem_gain_train=1.8580, miss_ratio_gm_train=0.8773, worst_cell_vs_lru=0.9833, timed=1.0000, mem_policy_pct_of_data=1.8215, cpu_gain_train=1.0163, cpu_ci_lo=1.0123, cpu_ci_hi=1.0196, cpu_noise_floor=0.0021, cycles_per_request=21.7407, miss_gain_heldout=0.9832, worst_gain_heldout=0.9873, mem_gain_heldout=1.8664, miss_ratio_gm_heldout=0.8799
+2026-12-19 13:20:22,500 - openevolve.evaluator - INFO - Evaluated program 50ba2ce8-75a5-4491-812b-01aee3d32c1f in 2.84s: combined_score=0.9012, valid=1.0000, miss_gain_train=0.9012, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9619, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8873, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9751
+2026-12-19 13:20:22,501 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:20:22,504 - openevolve.database - INFO - New MAP-Elites cell occupied in island 2: {'miss_ratio_gm_train': 1, 'mem_policy_pct_of_data': 5}
+2026-12-19 13:20:22,504 - openevolve.process_parallel - INFO - Iteration 3: Program 50ba2ce8-75a5-4491-812b-01aee3d32c1f (parent: b1352845-2c64-49f8-9ab2-ca35c6704924) completed in 9.94s | tokens: 6385 (prompt: 4705, completion: 1680)
+2026-12-19 13:20:22,504 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9012, valid=1.0000, miss_gain_train=0.9012, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9619, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8873, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9751
+2026-12-19 13:20:29,142 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=8177, completion_tokens=1786, total_tokens=9963
+2026-12-19 13:20:29,143 - openevolve.process_parallel - INFO - Iteration 5: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:20:32,001 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=7215, completion_tokens=1747, total_tokens=9878
+2026-12-19 13:20:32,002 - openevolve.process_parallel - INFO - Iteration 4: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:20:34,363 - openevolve.evaluator - INFO - Evaluated program eab9be1d-c971-453f-90b5-632d3bd56b4f in 2.36s: combined_score=0.0766, valid=1.0000, miss_gain_train=0.6709, worst_gain_train=0.0766, mem_gain_train=1.4801, miss_ratio_gm_train=1.2921, worst_cell_vs_lru=0.0749, timed=0.0000, mem_policy_pct_of_data=2.4595, miss_gain_heldout=0.5661, worst_gain_heldout=0.0673, mem_gain_heldout=1.8828, miss_ratio_gm_heldout=1.5283
+2026-12-19 13:20:34,364 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:20:34,368 - openevolve.process_parallel - INFO - Iteration 4: Program eab9be1d-c971-453f-90b5-632d3bd56b4f (parent: 61e22ef3-b8e3-4968-9bf7-daf9185972f8) completed in 14.31s | tokens: 9878 (prompt: 7215, completion: 1747)
+2026-12-19 13:20:34,368 - openevolve.process_parallel - INFO - Metrics: combined_score=0.0766, valid=1.0000, miss_gain_train=0.6709, worst_gain_train=0.0766, mem_gain_train=1.4801, miss_ratio_gm_train=1.2921, worst_cell_vs_lru=0.0749, timed=0.0000, mem_policy_pct_of_data=2.4595, miss_gain_heldout=0.5661, worst_gain_heldout=0.0673, mem_gain_heldout=1.8828, miss_ratio_gm_heldout=1.5283
+2026-12-19 13:20:41,186 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=7244, completion_tokens=1661, total_tokens=8905
+2026-12-19 13:20:41,187 - openevolve.process_parallel - INFO - Iteration 6: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:20:42,842 - openevolve.evaluator - INFO - Evaluated program df36f610-7944-431f-8857-69e02b9afda5 in 13.70s: combined_score=0.9902, valid=1.0000, miss_gain_train=0.9902, worst_gain_train=1.0000, mem_gain_train=1.8580, miss_ratio_gm_train=0.8755, worst_cell_vs_lru=0.9773, timed=1.0000, mem_policy_pct_of_data=1.8215, cpu_gain_train=1.0130, cpu_ci_lo=0.9958, cpu_ci_hi=1.0220, cpu_noise_floor=0.0021, cycles_per_request=20.2028, miss_gain_heldout=0.9839, worst_gain_heldout=0.9873, mem_gain_heldout=1.8664, miss_ratio_gm_heldout=0.8793
+2026-12-19 13:20:42,844 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:20:43,064 - openevolve.database - INFO - Island 0 MAP-Elites cell replaced: {'miss_ratio_gm_train': 0, 'mem_policy_pct_of_data': 4} (fitness: 0.988 -> 0.990)
+2026-12-19 13:20:43,065 - openevolve.process_parallel - INFO - Iteration 5: Program df36f610-7944-431f-8857-69e02b9afda5 (parent: 5ff2312d-22e6-4a84-90ba-0247bedca909) completed in 20.34s | tokens: 9963 (prompt: 8177, completion: 1786)
+2026-12-19 13:20:43,065 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9902, valid=1.0000, miss_gain_train=0.9902, worst_gain_train=1.0000, mem_gain_train=1.8580, miss_ratio_gm_train=0.8755, worst_cell_vs_lru=0.9773, timed=1.0000, mem_policy_pct_of_data=1.8215, cpu_gain_train=1.0130, cpu_ci_lo=0.9958, cpu_ci_hi=1.0220, cpu_noise_floor=0.0021, cycles_per_request=20.2028, miss_gain_heldout=0.9839, worst_gain_heldout=0.9873, mem_gain_heldout=1.8664, miss_ratio_gm_heldout=0.8793
+2026-12-19 13:20:44,529 - openevolve.evaluator - INFO - Evaluated program e2c3fe8a-4aaf-4648-8d72-ef282a6fe20c in 3.34s: combined_score=0.8946, valid=1.0000, miss_gain_train=0.8946, worst_gain_train=1.0233, mem_gain_train=1.6298, miss_ratio_gm_train=0.9690, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2642, miss_gain_heldout=0.8854, worst_gain_heldout=1.0000, mem_gain_heldout=2.1279, miss_ratio_gm_heldout=0.9771
+2026-12-19 13:20:44,531 - openevolve.process_parallel - INFO - Iteration 6: Program e2c3fe8a-4aaf-4648-8d72-ef282a6fe20c (parent: 50ba2ce8-75a5-4491-812b-01aee3d32c1f) completed in 10.17s | tokens: 8905 (prompt: 7244, completion: 1661)
+2026-12-19 13:20:44,531 - openevolve.process_parallel - INFO - Metrics: combined_score=0.8946, valid=1.0000, miss_gain_train=0.8946, worst_gain_train=1.0233, mem_gain_train=1.6298, miss_ratio_gm_train=0.9690, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2642, miss_gain_heldout=0.8854, worst_gain_heldout=1.0000, mem_gain_heldout=2.1279, miss_ratio_gm_heldout=0.9771
+2026-12-19 13:20:44,532 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:20:50,080 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=9444, completion_tokens=1748, total_tokens=11192
+2026-12-19 13:20:50,080 - openevolve.process_parallel - INFO - Iteration 7: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:20:51,038 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=8252, completion_tokens=1783, total_tokens=10035
+2026-12-19 13:20:51,039 - openevolve.process_parallel - INFO - Iteration 8: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:20:52,400 - openevolve.evaluator - INFO - Evaluated program db46d97f-5214-4e4e-8491-5c08904e064b in 2.32s: combined_score=0.9058, valid=1.0000, miss_gain_train=0.9058, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9570, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8955, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9661
+2026-12-19 13:20:52,401 - openevolve.llm.ensemble - INFO - Sampled model: models/gemini-3.5-flash
+2026-12-19 13:20:52,401 - openevolve.llm.openai - WARNING - Skipping seed parameter as Google AI Studio endpoint doesn't support it. Reproducibility may be limited.
+2026-12-19 13:20:52,405 - openevolve.database - INFO - New MAP-Elites cell occupied in island 1: {'miss_ratio_gm_train': 1, 'mem_policy_pct_of_data': 5}
+2026-12-19 13:20:52,405 - openevolve.process_parallel - INFO - Iteration 7: Program db46d97f-5214-4e4e-8491-5c08904e064b (parent: eab9be1d-c971-453f-90b5-632d3bd56b4f) completed in 9.56s | tokens: 11192 (prompt: 9444, completion: 1748)
+2026-12-19 13:20:52,405 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9058, valid=1.0000, miss_gain_train=0.9058, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9570, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8955, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9661
+2026-12-19 13:21:02,099 - openevolve.evaluator - INFO - Evaluated program 7d556cda-59ce-48cb-b983-20fc99aa07dd in 11.06s: combined_score=0.9982, valid=1.0000, miss_gain_train=0.9982, worst_gain_train=1.0062, mem_gain_train=1.3002, miss_ratio_gm_train=0.8685, worst_cell_vs_lru=0.9833, timed=1.0000, mem_policy_pct_of_data=2.6027, cpu_gain_train=1.0124, cpu_ci_lo=1.0091, cpu_ci_hi=1.0152, cpu_noise_floor=0.0021, cycles_per_request=23.1492, miss_gain_heldout=0.9935, worst_gain_heldout=1.0000, mem_gain_heldout=1.3023, miss_ratio_gm_heldout=0.8708
+2026-12-19 13:21:02,101 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'miss_ratio_gm_train': 0, 'mem_policy_pct_of_data': 6}
+2026-12-19 13:21:02,101 - openevolve.process_parallel - INFO - Iteration 8: Program 7d556cda-59ce-48cb-b983-20fc99aa07dd (parent: df36f610-7944-431f-8857-69e02b9afda5) completed in 17.57s | tokens: 10035 (prompt: 8252, completion: 1783)
+2026-12-19 13:21:02,101 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9982, valid=1.0000, miss_gain_train=0.9982, worst_gain_train=1.0062, mem_gain_train=1.3002, miss_ratio_gm_train=0.8685, worst_cell_vs_lru=0.9833, timed=1.0000, mem_policy_pct_of_data=2.6027, cpu_gain_train=1.0124, cpu_ci_lo=1.0091, cpu_ci_hi=1.0152, cpu_noise_floor=0.0021, cycles_per_request=23.1492, miss_gain_heldout=0.9935, worst_gain_heldout=1.0000, mem_gain_heldout=1.3023, miss_ratio_gm_heldout=0.8708
+2026-12-19 13:21:02,101 - openevolve.llm.ensemble - INFO - Sampled model: models/gemini-3.5-flash
+2026-12-19 13:21:02,101 - openevolve.llm.openai - WARNING - Skipping seed parameter as Google AI Studio endpoint doesn't support it. Reproducibility may be limited.
+2026-12-19 13:21:40,757 - openevolve.llm.openai - WARNING - Error on attempt 1/9: Error code: 429. Retrying...
+2026-12-19 13:21:53,294 - openevolve.llm.openai - INFO - LLM Token Usage (models/gemini-3.5-flash): prompt_tokens=8902, completion_tokens=1760, total_tokens=12527
+2026-12-19 13:21:53,294 - openevolve.process_parallel - INFO - Iteration 9: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:21:55,450 - openevolve.evaluator - INFO - Evaluated program 676dddbc-15d1-4647-975d-a5f7984d34ce in 2.16s: combined_score=0.5116, valid=1.0000, miss_gain_train=0.8310, worst_gain_train=0.5116, mem_gain_train=1.6187, miss_ratio_gm_train=1.0432, worst_cell_vs_lru=0.5000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.7671, worst_gain_heldout=0.5000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=1.1279
+2026-12-19 13:21:55,452 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:21:55,459 - openevolve.database - INFO - New MAP-Elites cell occupied in island 2: {'miss_ratio_gm_train': 3, 'mem_policy_pct_of_data': 5}
+2026-12-19 13:21:55,459 - openevolve.process_parallel - INFO - Iteration 9: Program 676dddbc-15d1-4647-975d-a5f7984d34ce (parent: b1352845-2c64-49f8-9ab2-ca35c6704924) completed in 63.05s | tokens: 12527 (prompt: 8902, completion: 1760)
+2026-12-19 13:21:55,460 - openevolve.process_parallel - INFO - Metrics: combined_score=0.5116, valid=1.0000, miss_gain_train=0.8310, worst_gain_train=0.5116, mem_gain_train=1.6187, miss_ratio_gm_train=1.0432, worst_cell_vs_lru=0.5000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.7671, worst_gain_heldout=0.5000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=1.1279
+2026-12-19 13:22:04,936 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=10606, completion_tokens=1850, total_tokens=12528
+2026-12-19 13:22:04,937 - openevolve.process_parallel - INFO - Iteration 11: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:22:13,872 - openevolve.evaluator - INFO - Evaluated program 7ef54118-4ee0-4e15-8333-f3cc33942fc4 in 8.93s: combined_score=0.9888, valid=1.0000, miss_gain_train=0.9965, worst_gain_train=0.9888, mem_gain_train=1.0000, miss_ratio_gm_train=0.8700, worst_cell_vs_lru=0.9663, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0154, cpu_ci_lo=1.0084, cpu_ci_hi=1.0190, cpu_noise_floor=0.0021, cycles_per_request=19.8868, miss_gain_heldout=0.9990, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8660
+2026-12-19 13:22:13,875 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:22:13,884 - openevolve.database - INFO - New MAP-Elites cell occupied in island 0: {'miss_ratio_gm_train': 0, 'mem_policy_pct_of_data': 7}
+2026-12-19 13:22:13,884 - openevolve.process_parallel - INFO - Iteration 11: Program 7ef54118-4ee0-4e15-8333-f3cc33942fc4 (parent: 7d556cda-59ce-48cb-b983-20fc99aa07dd) completed in 18.42s | tokens: 12528 (prompt: 10606, completion: 1850)
+2026-12-19 13:22:13,884 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9888, valid=1.0000, miss_gain_train=0.9965, worst_gain_train=0.9888, mem_gain_train=1.0000, miss_ratio_gm_train=0.8700, worst_cell_vs_lru=0.9663, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0154, cpu_ci_lo=1.0084, cpu_ci_hi=1.0190, cpu_noise_floor=0.0021, cycles_per_request=19.8868, miss_gain_heldout=0.9990, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8660
+2026-12-19 13:22:21,526 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=11201, completion_tokens=1657, total_tokens=12858
+2026-12-19 13:22:21,526 - openevolve.process_parallel - INFO - Iteration 12: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:22:23,713 - openevolve.evaluator - INFO - Evaluated program e96ad9f9-5d10-43d1-a687-6998c0ea757e in 2.19s: combined_score=0.8970, valid=1.0000, miss_gain_train=0.8970, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9665, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8868, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9756
+2026-12-19 13:22:23,715 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:22:23,718 - openevolve.process_parallel - INFO - Iteration 12: Program e96ad9f9-5d10-43d1-a687-6998c0ea757e (parent: 676dddbc-15d1-4647-975d-a5f7984d34ce) completed in 9.84s | tokens: 12858 (prompt: 11201, completion: 1657)
+2026-12-19 13:22:23,718 - openevolve.process_parallel - INFO - Metrics: combined_score=0.8970, valid=1.0000, miss_gain_train=0.8970, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9665, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8868, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9756
+2026-12-19 13:22:33,305 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=12492, completion_tokens=1884, total_tokens=14604
+2026-12-19 13:22:33,305 - openevolve.process_parallel - INFO - Iteration 13: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:22:38,830 - openevolve.llm.openai - WARNING - Error on attempt 2/9: Error code: 429. Retrying...
+2026-12-19 13:22:45,866 - openevolve.evaluator - INFO - Evaluated program be7f21db-84d6-49aa-9c6c-a63bd7d797d7 in 12.56s: combined_score=0.9888, valid=1.0000, miss_gain_train=0.9974, worst_gain_train=0.9888, mem_gain_train=1.0000, miss_ratio_gm_train=0.8691, worst_cell_vs_lru=0.9663, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0194, cpu_ci_lo=0.9953, cpu_ci_hi=1.0431, cpu_noise_floor=0.0021, cycles_per_request=19.8819, miss_gain_heldout=0.9973, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8675
+2026-12-19 13:22:45,868 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:22:45,869 - openevolve.process_parallel - INFO - Iteration 13: Program be7f21db-84d6-49aa-9c6c-a63bd7d797d7 (parent: 7d556cda-59ce-48cb-b983-20fc99aa07dd) completed in 22.15s | tokens: 14604 (prompt: 12492, completion: 1884)
+2026-12-19 13:22:45,869 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9888, valid=1.0000, miss_gain_train=0.9974, worst_gain_train=0.9888, mem_gain_train=1.0000, miss_ratio_gm_train=0.8691, worst_cell_vs_lru=0.9663, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0194, cpu_ci_lo=0.9953, cpu_ci_hi=1.0431, cpu_noise_floor=0.0021, cycles_per_request=19.8819, miss_gain_heldout=0.9973, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8675
+2026-12-19 13:22:54,398 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=12799, completion_tokens=1741, total_tokens=14790
+2026-12-19 13:22:54,398 - openevolve.process_parallel - INFO - Iteration 14: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:22:56,528 - openevolve.evaluator - INFO - Evaluated program 2bb0dc31-d1b4-4e73-859c-72b7ee8ecfd3 in 2.13s: combined_score=0.5116, valid=1.0000, miss_gain_train=0.8255, worst_gain_train=0.5116, mem_gain_train=1.6187, miss_ratio_gm_train=1.0501, worst_cell_vs_lru=0.5000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.7643, worst_gain_heldout=0.5000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=1.1319
+2026-12-19 13:22:56,530 - openevolve.llm.ensemble - INFO - Sampled model: models/gemini-3.5-flash
+2026-12-19 13:22:56,539 - openevolve.process_parallel - INFO - Iteration 14: Program 2bb0dc31-d1b4-4e73-859c-72b7ee8ecfd3 (parent: e2c3fe8a-4aaf-4648-8d72-ef282a6fe20c) completed in 10.66s | tokens: 14790 (prompt: 12799, completion: 1741)
+2026-12-19 13:22:56,539 - openevolve.process_parallel - INFO - Metrics: combined_score=0.5116, valid=1.0000, miss_gain_train=0.8255, worst_gain_train=0.5116, mem_gain_train=1.6187, miss_ratio_gm_train=1.0501, worst_cell_vs_lru=0.5000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.7643, worst_gain_heldout=0.5000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=1.1319
+2026-12-19 13:23:34,972 - openevolve.llm.openai - WARNING - Error on attempt 1/9: Error code: 429. Retrying...
+2026-12-19 13:23:38,525 - openevolve.llm.openai - WARNING - Error on attempt 3/9: Error code: 429. Retrying...
+2026-12-19 13:24:36,599 - openevolve.llm.openai - WARNING - Error on attempt 2/9: Error code: 429. Retrying...
+2026-12-19 13:24:37,158 - openevolve.llm.openai - WARNING - Error on attempt 4/9: Error code: 429. Retrying...
+2026-12-19 13:25:34,944 - openevolve.llm.openai - WARNING - Error on attempt 5/9: Error code: 429. Retrying...
+2026-12-19 13:25:36,782 - openevolve.llm.openai - WARNING - Error on attempt 3/9: Error code: 429. Retrying...
+2026-12-19 13:26:34,047 - openevolve.llm.openai - WARNING - Error on attempt 6/9: Error code: 429. Retrying...
+2026-12-19 13:26:37,763 - openevolve.llm.openai - WARNING - Error on attempt 4/9: Error code: 429. Retrying...
+2026-12-19 13:27:32,956 - openevolve.llm.openai - WARNING - Error on attempt 7/9: Error code: 429. Retrying...
+2026-12-19 13:27:36,255 - openevolve.llm.openai - WARNING - Error on attempt 5/9: Error code: 429. Retrying...
+2026-12-19 13:28:34,540 - openevolve.llm.openai - WARNING - Error on attempt 6/9: Error code: 429. Retrying...
+2026-12-19 13:28:34,733 - openevolve.llm.openai - WARNING - Error on attempt 8/9: Error code: 429. Retrying...
+2026-12-19 13:29:38,894 - openevolve.llm.openai - WARNING - Error on attempt 7/9: Error code: 429. Retrying...
+2026-12-19 13:29:38,927 - openevolve.llm.openai - ERROR - All 9 attempts failed with error: Error code: 429
+2026-12-19 13:29:38,928 - openevolve.process_parallel - ERROR - LLM generation failed: Error code: 429
+2026-12-19 13:29:38,930 - openevolve.llm.ensemble - INFO - Sampled model: models/gemini-3.5-flash
+2026-12-19 13:29:38,936 - openevolve.process_parallel - WARNING - Iteration 10 error [full_rewrite]: LLM generation failed: Error code: 429
+2026-12-19 13:30:19,744 - openevolve.llm.openai - WARNING - Error on attempt 1/9: Error code: 429. Retrying...
+2026-12-19 13:30:39,378 - openevolve.llm.openai - WARNING - Error on attempt 8/9: Error code: 429. Retrying...
+2026-12-19 13:31:20,284 - openevolve.llm.openai - WARNING - Error on attempt 2/9: Error code: 429. Retrying...
+2026-12-19 13:31:39,690 - openevolve.llm.openai - ERROR - All 9 attempts failed with error: Error code: 429
+2026-12-19 13:31:39,690 - openevolve.process_parallel - ERROR - LLM generation failed: Error code: 429
+2026-12-19 13:31:39,694 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:31:39,699 - openevolve.process_parallel - WARNING - Iteration 15 error [full_rewrite]: LLM generation failed: Error code: 429
+2026-12-19 13:31:48,132 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=10679, completion_tokens=1696, total_tokens=12522
+2026-12-19 13:31:48,132 - openevolve.process_parallel - INFO - Iteration 17: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:31:50,237 - openevolve.evaluator - INFO - Evaluated program 89fdf686-d57d-4d2a-a623-e138fe201932 in 2.10s: combined_score=0.9055, valid=1.0000, miss_gain_train=0.9055, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9574, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8973, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9642
+2026-12-19 13:31:50,238 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:31:50,248 - openevolve.process_parallel - INFO - Iteration 17: Program 89fdf686-d57d-4d2a-a623-e138fe201932 (parent: f44bc4d7-9a33-4cba-818e-828b84865c21) completed in 10.54s | tokens: 12522 (prompt: 10679, completion: 1696)
+2026-12-19 13:31:50,248 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9055, valid=1.0000, miss_gain_train=0.9055, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9574, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8973, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9642
+2026-12-19 13:32:03,187 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=14408, completion_tokens=1908, total_tokens=16603
+2026-12-19 13:32:03,187 - openevolve.process_parallel - INFO - Iteration 18: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:32:11,550 - openevolve.evaluator - INFO - Evaluated program a85ab823-1e3d-445d-bd27-c0a059d7041e in 8.36s: combined_score=0.9888, valid=1.0000, miss_gain_train=0.9975, worst_gain_train=0.9888, mem_gain_train=1.0000, miss_ratio_gm_train=0.8691, worst_cell_vs_lru=0.9663, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0128, cpu_ci_lo=1.0102, cpu_ci_hi=1.0182, cpu_noise_floor=0.0021, cycles_per_request=19.8570, miss_gain_heldout=0.9982, worst_gain_heldout=0.9749, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8668
+2026-12-19 13:32:11,552 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:32:11,558 - openevolve.process_parallel - INFO - Iteration 18: Program a85ab823-1e3d-445d-bd27-c0a059d7041e (parent: 7d556cda-59ce-48cb-b983-20fc99aa07dd) completed in 21.31s | tokens: 16603 (prompt: 14408, completion: 1908)
+2026-12-19 13:32:11,558 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9888, valid=1.0000, miss_gain_train=0.9975, worst_gain_train=0.9888, mem_gain_train=1.0000, miss_ratio_gm_train=0.8691, worst_cell_vs_lru=0.9663, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0128, cpu_ci_lo=1.0102, cpu_ci_hi=1.0182, cpu_noise_floor=0.0021, cycles_per_request=19.8570, miss_gain_heldout=0.9982, worst_gain_heldout=0.9749, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8668
+2026-12-19 13:32:18,190 - openevolve.llm.openai - WARNING - Error on attempt 3/9: Error code: 429. Retrying...
+2026-12-19 13:32:19,739 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=12959, completion_tokens=1805, total_tokens=14764
+2026-12-19 13:32:19,740 - openevolve.process_parallel - INFO - Iteration 19: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:32:21,782 - openevolve.evaluator - INFO - Evaluated program 6a05d21a-e4e6-4fbc-be01-1c89f8a310e0 in 2.04s: combined_score=0.5170, valid=1.0000, miss_gain_train=0.8478, worst_gain_train=0.5170, mem_gain_train=1.4708, miss_ratio_gm_train=1.0225, worst_cell_vs_lru=0.5053, timed=0.0000, mem_policy_pct_of_data=2.4754, miss_gain_heldout=0.7997, worst_gain_heldout=0.5036, mem_gain_heldout=1.8717, miss_ratio_gm_heldout=1.0819
+2026-12-19 13:32:21,784 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:32:21,787 - openevolve.database - INFO - New MAP-Elites cell occupied in island 1: {'miss_ratio_gm_train': 2, 'mem_policy_pct_of_data': 5}
+2026-12-19 13:32:21,788 - openevolve.process_parallel - INFO - Iteration 19: Program 6a05d21a-e4e6-4fbc-be01-1c89f8a310e0 (parent: db46d97f-5214-4e4e-8491-5c08904e064b) completed in 10.23s | tokens: 14764 (prompt: 12959, completion: 1805)
+2026-12-19 13:32:21,788 - openevolve.process_parallel - INFO - Metrics: combined_score=0.5170, valid=1.0000, miss_gain_train=0.8478, worst_gain_train=0.5170, mem_gain_train=1.4708, miss_ratio_gm_train=1.0225, worst_cell_vs_lru=0.5053, timed=0.0000, mem_policy_pct_of_data=2.4754, miss_gain_heldout=0.7997, worst_gain_heldout=0.5036, mem_gain_heldout=1.8717, miss_ratio_gm_heldout=1.0819
+2026-12-19 13:32:29,365 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=14470, completion_tokens=1836, total_tokens=16306
+2026-12-19 13:32:29,365 - openevolve.process_parallel - INFO - Iteration 20: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:32:41,914 - openevolve.evaluator - INFO - Evaluated program ac1cfceb-0a0b-4f6e-b531-3098a2fe2b5f in 12.55s: combined_score=0.9888, valid=1.0000, miss_gain_train=0.9969, worst_gain_train=0.9888, mem_gain_train=1.0000, miss_ratio_gm_train=0.8696, worst_cell_vs_lru=0.9663, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0192, cpu_ci_lo=1.0133, cpu_ci_hi=1.0277, cpu_noise_floor=0.0021, cycles_per_request=19.8591, miss_gain_heldout=0.9989, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8661
+2026-12-19 13:32:41,916 - openevolve.llm.ensemble - INFO - Sampled model: models/gemini-3.5-flash
+2026-12-19 13:32:41,925 - openevolve.process_parallel - INFO - Iteration 20: Program ac1cfceb-0a0b-4f6e-b531-3098a2fe2b5f (parent: df36f610-7944-431f-8857-69e02b9afda5) completed in 20.13s | tokens: 16306 (prompt: 14470, completion: 1836)
+2026-12-19 13:32:41,926 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9888, valid=1.0000, miss_gain_train=0.9969, worst_gain_train=0.9888, mem_gain_train=1.0000, miss_ratio_gm_train=0.8696, worst_cell_vs_lru=0.9663, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0192, cpu_ci_lo=1.0133, cpu_ci_hi=1.0277, cpu_noise_floor=0.0021, cycles_per_request=19.8591, miss_gain_heldout=0.9989, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8661
+2026-12-19 13:32:41,926 - openevolve.process_parallel - INFO - Checkpoint interval reached at iteration 20
+2026-12-19 13:32:41,930 - openevolve.database - INFO - Island Status:
+2026-12-19 13:32:41,930 - openevolve.database - INFO -  * Island 0: 7 programs, best=1.0000, avg=0.9919, diversity=185.70, gen=7 (best: 5ff2312d-22e6-4a84-90ba-0247bedca909)
+2026-12-19 13:32:41,930 - openevolve.database - INFO -    Island 1: 6 programs, best=0.9058, avg=0.5638, diversity=75.32, gen=5 (best: db46d97f-5214-4e4e-8491-5c08904e064b)
+2026-12-19 13:32:41,930 - openevolve.database - INFO -    Island 2: 6 programs, best=0.9012, avg=0.7659, diversity=211.02, gen=5 (best: 50ba2ce8-75a5-4491-812b-01aee3d32c1f)
+2026-12-19 13:32:41,935 - openevolve.database - INFO - Saved database with 19 programs to /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/openevolve_gemini/checkpoints/checkpoint_20
+2026-12-19 13:32:41,935 - openevolve.controller - INFO - Saved best program at checkpoint 20 with metrics: combined_score=1.0000, valid=1.0000, miss_gain_train=1.0000, worst_gain_train=1.0000, mem_gain_train=1.0000, miss_ratio_gm_train=0.8669, worst_cell_vs_lru=0.9773, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0019, cpu_ci_lo=0.9989, cpu_ci_hi=1.0110, cpu_noise_floor=0.0021, cycles_per_request=20.1387, miss_gain_heldout=1.0000, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8652
+2026-12-19 13:32:41,935 - openevolve.controller - INFO - Saved checkpoint at iteration 20 to /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/openevolve_gemini/checkpoints/checkpoint_20
+2026-12-19 13:33:16,139 - openevolve.llm.openai - WARNING - Error on attempt 4/9: Error code: 429. Retrying...
+2026-12-19 13:33:21,436 - openevolve.llm.openai - WARNING - Error on attempt 1/9: Error code: 429. Retrying...
+2026-12-19 13:34:16,947 - openevolve.llm.openai - WARNING - Error on attempt 5/9: Error code: 429. Retrying...
+2026-12-19 13:34:21,849 - openevolve.llm.openai - WARNING - Error on attempt 2/9: Error code: 429. Retrying...
+2026-12-19 13:35:20,581 - openevolve.llm.openai - WARNING - Error on attempt 6/9: Error code: 429. Retrying...
+2026-12-19 13:35:20,891 - openevolve.llm.openai - WARNING - Error on attempt 3/9: Error code: 429. Retrying...
+2026-12-19 13:36:22,255 - openevolve.llm.openai - WARNING - Error on attempt 4/9: Error code: 429. Retrying...
+2026-12-19 13:36:23,630 - openevolve.llm.openai - WARNING - Error on attempt 7/9: Error code: 429. Retrying...
+2026-12-19 13:37:21,103 - openevolve.llm.openai - WARNING - Error on attempt 5/9: Error code: 429. Retrying...
+2026-12-19 13:37:23,474 - openevolve.llm.openai - WARNING - Error on attempt 8/9: Error code: 429. Retrying...
+2026-12-19 13:38:22,923 - openevolve.llm.openai - WARNING - Error on attempt 6/9: Error code: 429. Retrying...
+2026-12-19 13:38:28,390 - openevolve.llm.openai - ERROR - All 9 attempts failed with error: Error code: 429
+2026-12-19 13:38:28,391 - openevolve.process_parallel - ERROR - LLM generation failed: Error code: 429
+2026-12-19 13:38:28,397 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:38:28,398 - openevolve.process_parallel - WARNING - Iteration 16 error [full_rewrite]: LLM generation failed: Error code: 429
+2026-12-19 13:38:41,028 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=14398, completion_tokens=1808, total_tokens=16984
+2026-12-19 13:38:41,029 - openevolve.process_parallel - INFO - Iteration 22: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:38:49,517 - openevolve.evaluator - INFO - Evaluated program 867e0aad-8317-4ed2-86c3-53d69cc4c196 in 8.49s: combined_score=0.9960, valid=1.0000, miss_gain_train=0.9960, worst_gain_train=1.0000, mem_gain_train=1.0000, miss_ratio_gm_train=0.8703, worst_cell_vs_lru=0.9773, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0142, cpu_ci_lo=1.0115, cpu_ci_hi=1.0161, cpu_noise_floor=0.0021, cycles_per_request=19.9094, miss_gain_heldout=0.9977, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8671
+2026-12-19 13:38:49,519 - openevolve.llm.ensemble - INFO - Sampled model: models/gemini-3.5-flash
+2026-12-19 13:38:49,527 - openevolve.database - INFO - Island 0 MAP-Elites cell replaced: {'miss_ratio_gm_train': 0, 'mem_policy_pct_of_data': 7} (fitness: 0.989 -> 0.996)
+2026-12-19 13:38:49,528 - openevolve.process_parallel - INFO - Iteration 22: Program 867e0aad-8317-4ed2-86c3-53d69cc4c196 (parent: df36f610-7944-431f-8857-69e02b9afda5) completed in 21.12s | tokens: 16984 (prompt: 14398, completion: 1808)
+2026-12-19 13:38:49,529 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9960, valid=1.0000, miss_gain_train=0.9960, worst_gain_train=1.0000, mem_gain_train=1.0000, miss_ratio_gm_train=0.8703, worst_cell_vs_lru=0.9773, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0142, cpu_ci_lo=1.0115, cpu_ci_hi=1.0161, cpu_noise_floor=0.0021, cycles_per_request=19.9094, miss_gain_heldout=0.9977, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8671
+2026-12-19 13:39:22,574 - openevolve.llm.openai - WARNING - Error on attempt 7/9: Error code: 429. Retrying...
+2026-12-19 13:39:33,144 - openevolve.llm.openai - WARNING - Error on attempt 1/9: Error code: 429. Retrying...
+2026-12-19 13:40:23,830 - openevolve.llm.openai - WARNING - Error on attempt 8/9: Error code: 429. Retrying...
+2026-12-19 13:40:39,178 - openevolve.llm.openai - WARNING - Error on attempt 2/9: Error code: 429. Retrying...
+2026-12-19 13:41:22,661 - openevolve.llm.openai - ERROR - All 9 attempts failed with error: Error code: 429
+2026-12-19 13:41:22,662 - openevolve.process_parallel - ERROR - LLM generation failed: Error code: 429
+2026-12-19 13:41:22,664 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:41:22,667 - openevolve.process_parallel - WARNING - Iteration 21 error [full_rewrite]: LLM generation failed: Error code: 429
+2026-12-19 13:41:32,046 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=14474, completion_tokens=1814, total_tokens=16558
+2026-12-19 13:41:32,046 - openevolve.process_parallel - INFO - Iteration 24: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:41:40,529 - openevolve.llm.openai - WARNING - Error on attempt 3/9: Error code: 429. Retrying...
+2026-12-19 13:41:40,796 - openevolve.evaluator - INFO - Evaluated program 39f9b62f-b457-49f3-8b94-676a233201db in 8.75s: combined_score=0.9978, valid=1.0000, miss_gain_train=0.9978, worst_gain_train=1.0000, mem_gain_train=1.0000, miss_ratio_gm_train=0.8688, worst_cell_vs_lru=0.9773, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0166, cpu_ci_lo=1.0141, cpu_ci_hi=1.0212, cpu_noise_floor=0.0021, cycles_per_request=19.8701, miss_gain_heldout=0.9979, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8670
+2026-12-19 13:41:40,799 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:41:40,802 - openevolve.database - INFO - Island 0 MAP-Elites cell replaced: {'miss_ratio_gm_train': 0, 'mem_policy_pct_of_data': 7} (fitness: 0.996 -> 0.998)
+2026-12-19 13:41:40,802 - openevolve.process_parallel - INFO - Iteration 24: Program 39f9b62f-b457-49f3-8b94-676a233201db (parent: be7f21db-84d6-49aa-9c6c-a63bd7d797d7) completed in 18.13s | tokens: 16558 (prompt: 14474, completion: 1814)
+2026-12-19 13:41:40,802 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9978, valid=1.0000, miss_gain_train=0.9978, worst_gain_train=1.0000, mem_gain_train=1.0000, miss_ratio_gm_train=0.8688, worst_cell_vs_lru=0.9773, timed=1.0000, mem_policy_pct_of_data=3.3840, cpu_gain_train=1.0166, cpu_ci_lo=1.0141, cpu_ci_hi=1.0212, cpu_noise_floor=0.0021, cycles_per_request=19.8701, miss_gain_heldout=0.9979, worst_gain_heldout=1.0000, mem_gain_heldout=1.0000, miss_ratio_gm_heldout=0.8670
+2026-12-19 13:41:47,670 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=13066, completion_tokens=1696, total_tokens=14762
+2026-12-19 13:41:47,671 - openevolve.process_parallel - INFO - Iteration 25: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:41:49,737 - openevolve.evaluator - INFO - Evaluated program 339df260-39d7-43a8-a91c-cd1e987bf172 in 2.07s: combined_score=0.9060, valid=1.0000, miss_gain_train=0.9060, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9569, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8957, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9659
+2026-12-19 13:41:49,738 - openevolve.llm.ensemble - INFO - Sampled model: models/gemini-3.5-flash
+2026-12-19 13:41:49,742 - openevolve.database - INFO - Island 1 MAP-Elites cell replaced: {'miss_ratio_gm_train': 1, 'mem_policy_pct_of_data': 5} (fitness: 0.906 -> 0.906)
+2026-12-19 13:41:49,743 - openevolve.database - INFO - Cleaned up 1 stale island best program references
+2026-12-19 13:41:49,743 - openevolve.process_parallel - INFO - Iteration 25: Program 339df260-39d7-43a8-a91c-cd1e987bf172 (parent: 6a05d21a-e4e6-4fbc-be01-1c89f8a310e0) completed in 8.94s | tokens: 14762 (prompt: 13066, completion: 1696)
+2026-12-19 13:41:49,743 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9060, valid=1.0000, miss_gain_train=0.9060, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9569, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8957, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9659
+2026-12-19 13:42:28,006 - openevolve.llm.openai - WARNING - Error on attempt 1/9: Error code: 429. Retrying...
+2026-12-19 13:42:40,306 - openevolve.llm.openai - WARNING - Error on attempt 4/9: Error code: 429. Retrying...
+2026-12-19 13:43:24,729 - openevolve.llm.openai - WARNING - Error on attempt 2/9: Error code: 429. Retrying...
+2026-12-19 13:43:40,777 - openevolve.llm.openai - WARNING - Error on attempt 5/9: Error code: 429. Retrying...
+2026-12-19 13:44:25,614 - openevolve.llm.openai - WARNING - Error on attempt 3/9: Error code: 429. Retrying...
+2026-12-19 13:44:41,829 - openevolve.llm.openai - WARNING - Error on attempt 6/9: Error code: 429. Retrying...
+2026-12-19 13:45:23,568 - openevolve.llm.openai - WARNING - Error on attempt 4/9: Error code: 429. Retrying...
+2026-12-19 13:45:40,852 - openevolve.llm.openai - WARNING - Error on attempt 7/9: Error code: 429. Retrying...
+2026-12-19 13:46:25,288 - openevolve.llm.openai - WARNING - Error on attempt 5/9: Error code: 429. Retrying...
+2026-12-19 13:46:42,909 - openevolve.llm.openai - WARNING - Error on attempt 8/9: Error code: 429. Retrying...
+2026-12-19 13:47:25,270 - openevolve.llm.openai - WARNING - Error on attempt 6/9: Error code: 429. Retrying...
+2026-12-19 13:47:41,011 - openevolve.llm.openai - ERROR - All 9 attempts failed with error: Error code: 429
+2026-12-19 13:47:41,012 - openevolve.process_parallel - ERROR - LLM generation failed: Error code: 429
+2026-12-19 13:47:41,013 - openevolve.process_parallel - WARNING - Iteration 23 error [full_rewrite]: LLM generation failed: Error code: 429
+2026-12-19 13:47:41,015 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:47:48,420 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=12913, completion_tokens=1752, total_tokens=14665
+2026-12-19 13:47:48,421 - openevolve.process_parallel - INFO - Iteration 27: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:47:50,405 - openevolve.evaluator - INFO - Evaluated program d3dc9813-f710-49f2-9357-179bc1fda09e in 1.98s: combined_score=0.9061, valid=1.0000, miss_gain_train=0.9061, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9567, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8961, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9655
+2026-12-19 13:47:50,407 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:47:50,408 - openevolve.database - INFO - Island 1 MAP-Elites cell replaced: {'miss_ratio_gm_train': 1, 'mem_policy_pct_of_data': 5} (fitness: 0.906 -> 0.906)
+2026-12-19 13:47:50,408 - openevolve.database - INFO - Cleaned up 1 stale island best program references
+2026-12-19 13:47:50,408 - openevolve.process_parallel - INFO - Iteration 27: Program d3dc9813-f710-49f2-9357-179bc1fda09e (parent: 89fdf686-d57d-4d2a-a623-e138fe201932) completed in 9.39s | tokens: 14665 (prompt: 12913, completion: 1752)
+2026-12-19 13:47:50,408 - openevolve.process_parallel - INFO - Metrics: combined_score=0.9061, valid=1.0000, miss_gain_train=0.9061, worst_gain_train=1.0233, mem_gain_train=1.6187, miss_ratio_gm_train=0.9567, worst_cell_vs_lru=1.0000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.8961, worst_gain_heldout=1.0000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=0.9655
+2026-12-19 13:48:03,373 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=14606, completion_tokens=1788, total_tokens=16964
+2026-12-19 13:48:03,373 - openevolve.process_parallel - INFO - Iteration 28: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:48:05,386 - openevolve.evaluator - INFO - Evaluated program 842026f6-1d5e-4028-91d9-5e40d74f9aee in 2.01s: combined_score=0.5116, valid=1.0000, miss_gain_train=0.8279, worst_gain_train=0.5116, mem_gain_train=1.6187, miss_ratio_gm_train=1.0471, worst_cell_vs_lru=0.5000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.7656, worst_gain_heldout=0.5000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=1.1301
+2026-12-19 13:48:05,388 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:48:05,389 - openevolve.process_parallel - INFO - Iteration 28: Program 842026f6-1d5e-4028-91d9-5e40d74f9aee (parent: e2c3fe8a-4aaf-4648-8d72-ef282a6fe20c) completed in 14.98s | tokens: 16964 (prompt: 14606, completion: 1788)
+2026-12-19 13:48:05,389 - openevolve.process_parallel - INFO - Metrics: combined_score=0.5116, valid=1.0000, miss_gain_train=0.8279, worst_gain_train=0.5116, mem_gain_train=1.6187, miss_ratio_gm_train=1.0471, worst_cell_vs_lru=0.5000, timed=0.0000, mem_policy_pct_of_data=2.2801, miss_gain_heldout=0.7656, worst_gain_heldout=0.5000, mem_gain_heldout=2.1138, miss_ratio_gm_heldout=1.1301
+2026-12-19 13:48:21,339 - openevolve.llm.openai - INFO - LLM Token Usage (gemini-3-flash-preview): prompt_tokens=12968, completion_tokens=1881, total_tokens=15955
+2026-12-19 13:48:21,339 - openevolve.process_parallel - INFO - Iteration 29: reverted edits outside the EVOLVE-BLOCK regions
+2026-12-19 13:48:27,295 - openevolve.llm.openai - WARNING - Error on attempt 7/9: Error code: 429. Retrying...
+2026-12-19 13:48:32,105 - openevolve.evaluator - INFO - Evaluated program 26b7a67d-e350-456a-8628-4e0b2fdc05df in 10.77s: combined_score=1.0052, valid=1.0000, miss_gain_train=1.0148, worst_gain_train=1.0052, mem_gain_train=1.6076, miss_ratio_gm_train=0.8543, worst_cell_vs_lru=0.9824, timed=1.0000, mem_policy_pct_of_data=2.2960, cpu_gain_train=1.0839, cpu_ci_lo=1.0677, cpu_ci_hi=1.0915, cpu_noise_floor=0.0021, cycles_per_request=18.6026, miss_gain_heldout=0.9897, worst_gain_heldout=0.9156, mem_gain_heldout=2.0998, miss_ratio_gm_heldout=0.8742
+2026-12-19 13:48:32,108 - openevolve.database - INFO - New MAP-Elites cell occupied in island 1: {'miss_ratio_gm_train': 0, 'mem_policy_pct_of_data': 5}
+2026-12-19 13:48:32,108 - openevolve.database - INFO - New best program 26b7a67d-e350-456a-8628-4e0b2fdc05df replaces 5ff2312d-22e6-4a84-90ba-0247bedca909 (combined_score: 1.0000 → 1.0052, +0.0052)
+2026-12-19 13:48:32,108 - openevolve.process_parallel - INFO - Iteration 29: Program 26b7a67d-e350-456a-8628-4e0b2fdc05df (parent: 89fdf686-d57d-4d2a-a623-e138fe201932) completed in 26.72s | tokens: 15955 (prompt: 12968, completion: 1881)
+2026-12-19 13:48:32,108 - openevolve.process_parallel - INFO - Metrics: combined_score=1.0052, valid=1.0000, miss_gain_train=1.0148, worst_gain_train=1.0052, mem_gain_train=1.6076, miss_ratio_gm_train=0.8543, worst_cell_vs_lru=0.9824, timed=1.0000, mem_policy_pct_of_data=2.2960, cpu_gain_train=1.0839, cpu_ci_lo=1.0677, cpu_ci_hi=1.0915, cpu_noise_floor=0.0021, cycles_per_request=18.6026, miss_gain_heldout=0.9897, worst_gain_heldout=0.9156, mem_gain_heldout=2.0998, miss_ratio_gm_heldout=0.8742
+2026-12-19 13:48:32,108 - openevolve.process_parallel - INFO - 🌟 New best solution found at iteration 29: 26b7a67d-e350-456a-8628-4e0b2fdc05df
+2026-12-19 13:48:32,109 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:49:19,392 - openevolve.llm.openai - WARNING - Error on attempt 1/9: Error code: 429. Retrying...
+2026-12-19 13:49:25,053 - openevolve.llm.openai - WARNING - Error on attempt 8/9: Error code: 429. Retrying...
+2026-12-19 13:50:18,063 - openevolve.llm.openai - WARNING - Error on attempt 2/9: Error code: 429. Retrying...
+2026-12-19 13:50:24,577 - openevolve.llm.openai - ERROR - All 9 attempts failed with error: Error code: 429
+2026-12-19 13:50:24,577 - openevolve.process_parallel - ERROR - LLM generation failed: Error code: 429
+2026-12-19 13:50:24,580 - openevolve.llm.ensemble - INFO - Sampled model: gemini-3-flash-preview
+2026-12-19 13:50:24,587 - openevolve.process_parallel - WARNING - Iteration 26 error [full_rewrite]: LLM generation failed: Error code: 429
+2026-12-19 13:51:01,238 - openevolve.llm.openai - WARNING - Error on attempt 1/9: Error code: 429. Retrying...
+2026-12-19 13:51:15,431 - openevolve.llm.openai - WARNING - Error on attempt 3/9: Error code: 429. Retrying...
+2026-12-19 13:52:00,594 - openevolve.llm.openai - WARNING - Error on attempt 2/9: Error code: 429. Retrying...
+2026-12-19 13:52:18,535 - openevolve.llm.openai - WARNING - Error on attempt 4/9: Error code: 429. Retrying...
+2026-12-19 13:53:00,590 - openevolve.llm.openai - WARNING - Error on attempt 3/9: Error code: 429. Retrying...
+2026-12-19 13:53:15,908 - openevolve.llm.openai - WARNING - Error on attempt 5/9: Error code: 429. Retrying...
+2026-12-19 13:54:00,906 - openevolve.llm.openai - WARNING - Error on attempt 4/9: Error code: 429. Retrying...
+2026-12-19 13:54:11,570 - openevolve.llm.openai - WARNING - Error on attempt 6/9: Error code: 429. Retrying...
+2026-12-19 13:54:49,408 - openevolve.controller - INFO - Received signal 2, initiating graceful shutdown...
+2026-12-19 13:54:49,409 - openevolve.process_parallel - INFO - Graceful shutdown requested...
+2026-12-19 13:54:49,414 - openevolve.process_parallel - INFO - Shutdown requested, canceling remaining evaluations...
+2026-12-19 13:54:49,414 - openevolve.process_parallel - INFO - ✅ Evolution completed - Shutdown requested
+2026-12-19 13:54:49,414 - openevolve.process_parallel - INFO - 📊 Total LLM Token Usage (23 calls): total_tokens=293642 (prompt_tokens=246321, completion_tokens=40832)
+2026-12-19 13:54:49,415 - openevolve.controller - INFO - Evolution stopped due to shutdown request
+2026-12-19 13:54:49,429 - openevolve.process_parallel - INFO - Stopped process pool
+2026-12-19 13:54:49,430 - openevolve.controller - INFO - Using tracked best program: 26b7a67d-e350-456a-8628-4e0b2fdc05df
+2026-12-19 13:54:49,430 - openevolve.controller - INFO - Evolution complete. Best program has metrics: combined_score=1.0052, valid=1.0000, miss_gain_train=1.0148, worst_gain_train=1.0052, mem_gain_train=1.6076, miss_ratio_gm_train=0.8543, worst_cell_vs_lru=0.9824, timed=1.0000, mem_policy_pct_of_data=2.2960, cpu_gain_train=1.0839, cpu_ci_lo=1.0677, cpu_ci_hi=1.0915, cpu_noise_floor=0.0021, cycles_per_request=18.6026, miss_gain_heldout=0.9897, worst_gain_heldout=0.9156, mem_gain_heldout=2.0998, miss_ratio_gm_heldout=0.8742
+2026-12-19 13:54:49,432 - openevolve.controller - INFO - Saved best program to /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/openevolve_gemini/best/best_program.h with program info to /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/openevolve_gemini/best/best_program_info.json

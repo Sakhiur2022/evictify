@@ -1,0 +1,14 @@
+2026-12-17 00:36:25,101 - openevolve.controller - INFO - Logging to /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/openevolve_gemini/logs/openevolve_20261217_003625.log
+2026-12-17 00:36:25,139 - openevolve.controller - INFO - Set random seed to 42 for reproducibility
+2026-12-17 00:36:25,225 - openevolve.llm.openai - INFO - Initialized OpenAI LLM with model: gemini-3.8-flash
+2026-12-17 00:36:25,225 - openevolve.llm.ensemble - INFO - Initialized LLM ensemble with models: gemini-3.8-flash (weight: 1.00)
+2026-12-17 00:36:25,253 - openevolve.prompt.sampler - INFO - Initialized prompt sampler
+2026-12-17 00:36:25,254 - openevolve.prompt.sampler - INFO - Set custom templates: system=evaluator_system_message, user=None
+2026-12-17 00:36:25,254 - openevolve.database - INFO - Initialized program database with 0 programs
+2026-12-17 00:36:25,280 - openevolve.evaluator - INFO - Successfully loaded evaluation function from /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/evaluator_pareto.py
+2026-12-17 00:36:25,280 - openevolve.evaluator - INFO - Initialized evaluator with /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/evaluator_pareto.py
+2026-12-17 00:36:25,280 - openevolve.controller - INFO - Initialized OpenEvolve with /home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/seeds/dual_expert.h
+2026-12-17 00:36:25,280 - openevolve.controller - INFO - Adding initial program to database
+2026-12-17 00:36:30,069 - openevolve.evaluator - WARNING - Evaluation attempt 1/2 failed for program 99f70f0b-fb4a-4f80-b40c-311c9ab4ddb4: [Errno 18] Invalid cross-device link: '/tmp/xv6exp_95r16uxv/e30/simt' -> '/home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/.cache/bin/6e101bcff97f/simt_30.5858.tmp'
+2026-12-17 00:36:33,762 - openevolve.evaluator - WARNING - Evaluation attempt 2/2 failed for program 99f70f0b-fb4a-4f80-b40c-311c9ab4ddb4: [Errno 18] Invalid cross-device link: '/tmp/xv6exp_5x1___d0/e30/simt' -> '/home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/.cache/bin/6e101bcff97f/simt_30.5858.tmp'
+2026-12-17 00:36:33,766 - openevolve.evaluator - ERROR - All evaluation attempts failed for program 99f70f0b-fb4a-4f80-b40c-311c9ab4ddb4. Last error: [Errno 18] Invalid cross-device link: '/tmp/xv6exp_5x1___d0/e30/simt' -> '/home/sakhi/Downloads/evictify/xv6-expert-evolve/evolve/.cache/bin/6e101bcff97f/simt_30.5858.tmp'

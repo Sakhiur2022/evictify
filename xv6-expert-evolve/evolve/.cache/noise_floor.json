@@ -1,0 +1,16 @@
+{
+  "cpu_chosen_by_probe": 3,
+  "backend": "thread-cpu-time",
+  "nf": 0.050598672330005035,
+  "geomean": 0.9876389255079632,
+  "ci": [
+    0.9421884888078134,
+    1.0433858334678234
+  ],
+  "worst_cell_ratio": 1.3258525173649973,
+  "cells": 36,
+  "blocks": 8,
+  "reps": 20,
+  "cpu": 3,
+  "governor": "unknown"
+}

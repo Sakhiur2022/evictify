@@ -1,0 +1,29 @@
+{
+  "id": "dcadd1d8-c96f-4cbd-a72e-41208ccaaa76",
+  "generation": 0,
+  "iteration": 0,
+  "current_iteration": 10,
+  "metrics": {
+    "combined_score": 1.0,
+    "valid": 1.0,
+    "miss_gain_train": 1.0,
+    "worst_gain_train": 1.0,
+    "mem_gain_train": 1.0,
+    "miss_ratio_gm_train": 0.8668861494907452,
+    "worst_cell_vs_lru": 0.9772727272727273,
+    "timed": 1.0,
+    "mem_policy_pct_of_data": 3.383969907407407,
+    "cpu_gain_train": 1.0025147366118476,
+    "cpu_ci_lo": 0.9987686863335306,
+    "cpu_ci_hi": 1.0090632635892098,
+    "cpu_noise_floor": 0.003151848264523749,
+    "cycles_per_request": 20.18946241106002,
+    "miss_gain_heldout": 1.0,
+    "worst_gain_heldout": 1.0,
+    "mem_gain_heldout": 1.0,
+    "miss_ratio_gm_heldout": 0.8651596558212051
+  },
+  "language": "c",
+  "timestamp": 1797685096.9107456,
+  "saved_at": 1797685406.185911
+}
